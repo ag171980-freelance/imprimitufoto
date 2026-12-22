@@ -4,7 +4,7 @@ window.PAGES.envios = function () {
     <li>
       <i class="ph ph-${s.icon}" aria-hidden="true"></i>
       <span class="ez-name"><strong>${s.zone}</strong><small>${s.carrier}</small></span>
-      <span class="ez-price">${s.from ? '<small>desde</small> ' : ''}${fmt(s.price)}</span>
+      <span class="ez-price">${s.quote ? '<small>según código postal</small>' : fmt(s.price)}</span>
     </li>`).join('');
   $('#env-urgent-price').textContent = fmt(URGENT_PRICE);
   $('#env-places').innerHTML = SHIPPING.filter((s) => s.pickup).map((s, i) => `

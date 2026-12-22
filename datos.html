@@ -63,7 +63,7 @@
           <p class="muted" id="address-note"></p>
           <input type="hidden" name="pais" value="Argentina">
           <div class="form-grid two" id="address-fields">
-            <div class="field span-2">
+            <div class="field span-2" id="street-field">
               <label for="direccion">Calle y número</label>
               <input class="input" id="direccion" name="direccion" autocomplete="street-address" placeholder="Ej: Av. Corrientes 1847, 3° B">
               <span class="field-help">Sumá piso y departamento si tiene.</span>
@@ -76,7 +76,8 @@
             </div>
             <div class="field">
               <label for="cp">Código postal</label>
-              <input class="input" id="cp" name="cp" autocomplete="postal-code" placeholder="Ej: 1045">
+              <input class="input" id="cp" name="cp" autocomplete="postal-code" placeholder="Ej: 1045" aria-describedby="cp-help">
+              <span class="field-help" id="cp-help" hidden></span>
               <span class="field-error" hidden></span>
             </div>
             <div class="field span-2">

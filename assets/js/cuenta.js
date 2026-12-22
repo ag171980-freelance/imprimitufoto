@@ -27,7 +27,7 @@ function orderThumbs(o) {
 
 function orderCard(o) {
   const st = ORDER_STATUS[o.status] || ORDER_STATUS.produccion;
-  const p = priceOrder({ ...emptyCart(), items: o.items, shipping: o.shipId, coupon: o.coupon || null, urgent: o.urgent }, o.payment);
+  const p = priceOrder({ ...emptyCart(), items: o.items, shipping: o.shipId, cp: o.cp || '', coupon: o.coupon || null, urgent: o.urgent }, o.payment);
   const delivery = o.pickup ? `${o.ship}` : `${o.ship}${o.address ? `<br><span class="muted">${esc(o.address)}</span>` : ''}`;
   return `
     <article class="order-card">
@@ -48,7 +48,7 @@ function orderCard(o) {
           </div>
           ${totalsHTML({ ...p, total: o.total }, { showMinNote: false })}
           <div class="form-grid two">
-            <div class="recap"><div class="recap-head"><span>Entrega</span></div><p>${delivery}${o.urgent ? '<br>Urgente en 2 hs' : ''}</p></div>
+            <div class="recap"><div class="recap-head"><span>Entrega</span></div><p>${delivery}${o.urgent ? `<br>Retiro urgente en ${URGENT_TIME}` : ''}</p></div>
             <div class="recap"><div class="recap-head"><span>Pago</span></div><p>${PAYMENT_NAMES[o.payment] || ''}</p></div>
           </div>
           ${o.status === 'pago' ? `

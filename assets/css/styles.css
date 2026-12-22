@@ -1444,3 +1444,13 @@ h2 .i-pin { width: 1em; height: 1em; vertical-align: -0.12em; }
 .next-steps b { font-weight: 700; }
 .done-detail { padding-top: 1rem; border-top: 1px solid var(--line); }
 @media (max-width: 479px) { .done-box { padding: 24px 20px; } .done-wrap { margin-top: 24px; } }
+
+/* ---------- Carrito: envío según código postal ---------- */
+.ship-legend { font-size: 1rem; font-weight: 800; font-stretch: 105%; margin-bottom: .6rem; padding: 0; }
+.ship-send { display: grid; gap: .9rem; margin-top: 1rem; }
+.ship-send .ship-legend { margin-bottom: 0; }
+#cp-form .field-help a, #cp-help a { color: var(--text); font-weight: 700; }
+#cp-form .coupon-row .input { text-transform: none; max-width: 220px; }
+.opt-sub { margin: -2px 0 6px 18px; padding: 12px 14px; border-radius: var(--r-ctl); background: var(--accent-soft); }
+#street-field[hidden] { display: none; }
+.input[readonly] { background: var(--surface-2); color: var(--muted); cursor: not-allowed; }

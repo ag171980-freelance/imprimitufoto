@@ -28,17 +28,30 @@ window.PAGES.datos = function () {
   Object.entries(saved).forEach(([k, v]) => { if (form.elements[k] && v) form.elements[k].value = v; });
   if (user) $('#login-hint').innerHTML = `Ingresaste como <b>${esc(user.nombre || user.email)}</b>. Revisá que los datos estén bien.`;
 
-  // Retiro en el local: no hace falta dirección. Envío: la dirección es obligatoria.
+  // Retiro: no hace falta dirección. A domicilio: dirección completa. A sucursal de Andreani: sin calle.
   const ship = SHIPPING.find((s) => s.id === cart.shipping);
+  const toBranch = ship.quote === 'suc';
   const note = $('#address-note');
+  const cpIn = form.elements.cp;
   if (ship.pickup) {
     $('#address-fields').hidden = true;
-    $('#h-address').innerHTML = '<i class="ph ph-storefront" aria-hidden="true"></i>Retiro en el local';
-    note.innerHTML = `Lo retirás en <b>${esc(ship.address)}</b>, ${esc(lcFirst(ship.hours))}. No hace falta dirección. <a href="carrito.html#envio">Cambiar a envío</a>`;
+    $('#h-address').innerHTML = `<i class="ph ph-${ship.icon}" aria-hidden="true"></i>Retiro en ${esc(ship.place === 'Centro' ? 'el local del Centro' : ship.place)}`;
+    note.innerHTML = `Lo retirás en <b>${esc(ship.address)}</b>, ${esc(lcFirst(ship.hours))}${cart.urgent ? `, con retiro urgente en ${URGENT_TIME}` : ''}. No hace falta dirección. <a href="carrito.html#envio">Cambiar</a>`;
   } else {
-    note.innerHTML = `Elegiste ${esc(lcFirst(ship.name))}, por ${esc(ship.carrier)}.${ship.from ? ' El costo final se confirma según tu código postal.' : ''} <a href="carrito.html#envio">Cambiar</a>`;
-    // La provincia se completa sola cuando la zona de envío la define.
-    const region = { caba: 'Ciudad Autónoma de Buenos Aires', gba: 'Buenos Aires', gba2: 'Buenos Aires' }[ship.id];
+    // El código postal es el que se usó para cotizar: se cambia desde el carrito.
+    cpIn.value = cart.cp;
+    cpIn.readOnly = true;
+    $('#cp-help').innerHTML = 'Es el que usamos para calcular el envío. <a href="carrito.html#envio">Cambiar</a>';
+    $('#cp-help').hidden = false;
+    if (toBranch) {
+      $('#h-address').innerHTML = '<i class="ph ph-buildings" aria-hidden="true"></i>Envío a sucursal de Andreani';
+      $('#street-field').hidden = true;
+      note.innerHTML = `Lo mandamos a la sucursal de Andreani más cercana a tu código postal y te avisamos por WhatsApp cuando llegue. <a href="carrito.html#envio">Cambiar</a>`;
+    } else {
+      note.innerHTML = `Elegiste ${esc(lcFirst(ship.name))}, por ${esc(ship.carrier)}. <a href="carrito.html#envio">Cambiar</a>`;
+    }
+    // La provincia se completa sola cuando el código postal es de CABA o GBA.
+    const region = { caba: 'Ciudad Autónoma de Buenos Aires', gba: 'Buenos Aires' }[cpArea(cart.cp)];
     if (region && !form.elements.region.value) form.elements.region.value = region;
   }
 
@@ -51,15 +64,14 @@ window.PAGES.datos = function () {
       dni: (v) => (!v ? 'Escribí tu DNI.' : /^\d{7,8}$/.test(v.replace(/\./g, '')) ? '' : 'El DNI tiene 7 u 8 números, sin puntos.'),
       telefono: (v) => (!v ? 'Escribí un teléfono de contacto.' : v.replace(/\D/g, '').length >= 8 ? '' : 'Revisá el teléfono: faltan números.'),
       email: (v) => (!v || isEmail(v) ? '' : 'Revisá el correo: parece incompleto.'),
-      direccion: (v) => need('Escribí la calle y el número.')(v) || (ship.pickup || /\d/.test(v) ? '' : 'Falta el número de la calle.'),
+      direccion: (v) => (toBranch ? '' : need('Escribí la calle y el número.')(v) || (ship.pickup || /\d/.test(v) ? '' : 'Falta el número de la calle.')),
       localidad: need('Escribí la localidad o el barrio.'),
-      cp: (v) => need('Escribí el código postal.')(v) || (ship.pickup || /^(\d{4}|[a-z]\d{4}[a-z]{3})$/i.test(v.replace(/\s/g, '')) ? '' : 'El código postal tiene 4 números (o el formato B1636ABC).'),
       region: need('Elegí la provincia.'),
     });
     if (!ok) return;
     const data = Object.fromEntries(new FormData(form).entries());
     data.dni = data.dni.replace(/\./g, '');
-    data.cp = data.cp.replace(/\s/g, '').toUpperCase();
+    if (!ship.pickup) data.cp = cart.cp;
     store.set('customer', data);
     location.href = 'pago.html';
   });
@@ -80,7 +92,7 @@ window.PAGES.pago = function () {
 
   const opts = [
     { id: 'transferencia', icon: 'bank', name: 'Transferencia bancaria', detail: 'Te damos el alias y el CBU al confirmar.' },
-    { id: 'efectivo', icon: 'money', name: 'Efectivo al retirar', detail: ship.pickup ? 'Pagás en el local cuando buscás tus fotos.' : 'Solo disponible si retirás en el local.', disabled: !ship.pickup },
+    { id: 'efectivo', icon: 'money', name: 'Efectivo al retirar', detail: ship.pickup ? 'Pagás cuando buscás tus fotos.' : 'Solo disponible si retirás en el local o en Saavedra.', disabled: !ship.pickup },
     { id: 'mp', mp: true, name: 'Mercado Pago', detail: 'Tarjeta de crédito, débito o dinero en cuenta.', extra: `+ ${MP_FEE_PCT}%` },
   ];
 
@@ -105,7 +117,7 @@ window.PAGES.pago = function () {
       </div>
       <div class="recap">
         <div class="recap-head"><span>Entrega</span><a href="carrito.html#envio">Cambiar</a></div>
-        <p>${ship.name}${cart.urgent ? ', urgente en 2 hs' : ''}<br>${ship.pickup ? ship.detail : addr ? esc(addr) : '<span style="color:var(--danger)">Falta la dirección de entrega.</span> <a href="datos.html">Agregarla</a>'}</p>
+        <p>${ship.name}${cart.urgent ? `, urgente en ${URGENT_TIME}` : ''}<br>${ship.pickup ? ship.detail : ship.quote === 'suc' ? `Sucursal más cercana a ${esc(customer.localidad)} (${esc(cart.cp)})` : addr ? esc(addr) : '<span style="color:var(--danger)">Falta la dirección de entrega.</span> <a href="datos.html">Agregarla</a>'}</p>
       </div>`;
     $('#confirm-btn').innerHTML = payment === 'mp'
       ? `<span class="btn-pay">Pagar <b>${fmt(o.total)}</b> <span class="nw">con Mercado Pago</span></span>`
@@ -136,10 +148,10 @@ window.PAGES.pago = function () {
     btn.setAttribute('aria-busy', 'true');
     btn.innerHTML = `<span class="btn-spin" aria-hidden="true"></span>${payment === 'mp' ? 'Abriendo Mercado Pago' : 'Confirmando'}`;
     const user = store.get('user', null);
-    const address = ship.pickup ? '' : [customer.direccion, customer.localidad, customer.region, customer.cp].filter(Boolean).join(', ');
+    const address = ship.pickup ? '' : [ship.quote === 'suc' ? '' : customer.direccion, customer.localidad, customer.region, cart.cp].filter(Boolean).join(', ');
     const order = {
       no: 'IT-' + String(Date.now()).slice(-6), total: o.total, payment, ship: ship.name, shipId: ship.id, pickup: !!ship.pickup,
-      urgent: !!cart.urgent, address, date: new Date().toISOString(),
+      urgent: !!o.urgent, cp: cart.cp || '', address, date: new Date().toISOString(),
       // Transferencia espera el comprobante; efectivo y Mercado Pago (aprobado en la demo) pasan a producción.
       status: payment === 'transferencia' ? 'pago' : 'produccion',
       email: (user && user.email) || customer.email || '', nombre: customer.nombre,
@@ -159,9 +171,9 @@ window.PAGES.pago = function () {
   render();
 };
 
-// Cuándo está listo: urgente en 2 hs; si no, el tiempo más largo de los tamaños pedidos.
+// Cuándo está listo: urgente en URGENT_TIME; si no, el tiempo más largo de los tamaños pedidos.
 function readyIn(order) {
-  if (order.urgent) return '2 hs';
+  if (order.urgent) return URGENT_TIME;
   const times = order.items.filter((it) => !isProd(it)).map((it) => sizeById(it.size).time);
   if (!times.length) return '';
   return times.includes('72 hs') ? '72 hs' : '24 hs';
@@ -180,7 +192,9 @@ function showDone(order, customer, o) {
 
   const delivery = order.pickup
     ? `<li><i class="ph ph-storefront" aria-hidden="true"></i><span>Lo retirás en <b>${esc(ship.address)}</b>, ${esc(lcFirst(ship.hours))}${ready ? `. Va a estar listo en ${ready}` : ''}. Para retirar, mostrá tu DNI y el número de pedido.</span></li>`
-    : `<li><i class="ph ph-truck" aria-hidden="true"></i><span>Lo enviamos a <b>${esc(order.address)}</b> por ${esc(ship.carrier)}${ready ? `. Sale del laboratorio en ${ready}` : ''}.</span></li>`;
+    : ship.quote === 'suc'
+      ? `<li><i class="ph ph-buildings" aria-hidden="true"></i><span>Lo mandamos por Andreani a la sucursal más cercana a <b>${esc(order.address)}</b>${ready ? `. Sale del laboratorio en ${ready}` : ''}. Te avisamos por WhatsApp a qué sucursal llega.</span></li>`
+      : `<li><i class="ph ph-truck" aria-hidden="true"></i><span>Lo enviamos a <b>${esc(order.address)}</b> por ${esc(ship.carrier)}${ready ? `. Sale del laboratorio en ${ready}` : ''}.</span></li>`;
   const notify = `<li><i class="i-wa" aria-hidden="true"></i><span>Te avisamos por WhatsApp al ${esc(customer.telefono)} cuando esté listo${customer.email ? ` y te mandamos el detalle a ${esc(customer.email)}` : ''}.</span></li>`;
 
   const byPayment = {

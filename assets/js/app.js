@@ -23,17 +23,69 @@ const TIERS = [
 
 const MIN_ORDER = 7500;
 
+// Opciones y precios del checkout de la web actual (12/2026). Horarios, de sus preguntas frecuentes.
+// CABA y GBA tienen tarifa fija; el resto se cotiza con Andreani según el código postal y el paquete.
 const SHIPPING = [
-// Precios del inicio de la web actual (12/2026). Horario del local, de sus preguntas frecuentes.
-// Punto de retiro en Saavedra: pendiente de confirmar con la dueña (ver README).
-  { id: 'retiro-centro',   name: 'Retiro en el local del Centro', detail: 'Bolívar 238, CABA. Lunes a viernes de 10 a 16.', price: 0, pickup: true, icon: 'storefront',
+  { id: 'retiro-centro', name: 'Retiro en el local del Centro', detail: 'Bolívar 238, CABA. Lunes a viernes de 10 a 16.', price: 0, pickup: true, urgentOk: true, icon: 'storefront',
     place: 'Centro', address: 'Bolívar 238, CABA', hours: 'Lunes a viernes de 10 a 16', maps: 'https://maps.app.goo.gl/vxKLDPZxLKf8Ey1t6' },
-  { id: 'caba',  name: 'Envío a domicilio en CABA', detail: 'OCA o Mercado Envíos.',                 price: 6999,  icon: 'moped', zone: 'CABA', carrier: 'OCA o Mercado Envíos' },
-  { id: 'gba',   name: 'Envío a GBA',               detail: 'Primer cordón, por OCA o Mercado Envíos.', price: 8999, icon: 'truck', zone: 'GBA, primer cordón', carrier: 'OCA o Mercado Envíos' },
-  { id: 'gba2',  name: 'Envío a 2do cordón GBA',    detail: 'Segundo cordón, por OCA o Mercado Envíos.', price: 12999, icon: 'truck', zone: 'GBA, segundo cordón', carrier: 'OCA o Mercado Envíos' },
-  { id: 'pais',  name: 'Envío a todo el país',      detail: 'Andreani o HOP. Se confirma según tu código postal.', price: 14900, from: true, icon: 'package', zone: 'Resto del país', carrier: 'Andreani o HOP' },
+  { id: 'retiro-saavedra', name: 'Retiro en Saavedra', detail: 'Roque Pérez 4854, CABA. Lunes a viernes de 11 a 17.', price: 0, pickup: true, icon: 'map-pin',
+    place: 'Saavedra', address: 'Roque Pérez 4854, CABA', hours: 'Lunes a viernes de 11 a 17', maps: 'https://www.google.com/maps/search/?api=1&query=Roque+P%C3%A9rez+4854%2C+CABA' },
+  { id: 'caba', name: 'Envío a domicilio en CABA', detail: 'Llega en 24 hs hábiles después de que esté listo.', price: 6999, icon: 'moped', zone: 'CABA', carrier: 'OCA o Mercado Envíos', area: 'caba' },
+  { id: 'gba',  name: 'Envío a GBA',               detail: 'Hasta 4 km de CABA.',                          price: 8999, icon: 'truck', zone: 'GBA, hasta 4 km de CABA', carrier: 'OCA o Mercado Envíos', area: 'gba' },
+  { id: 'gba2', name: 'Envío a 2do cordón GBA',    detail: 'Segundo cordón del conurbano.',                price: 12999, icon: 'truck', zone: 'GBA, segundo cordón', carrier: 'OCA o Mercado Envíos', area: 'gba' },
+  { id: 'andreani-dom', name: 'Andreani a domicilio', detail: 'A todo el país.', quote: 'dom', icon: 'package', zone: 'Todo el país, a domicilio', carrier: 'Andreani' },
+  { id: 'andreani-suc', name: 'Andreani a sucursal',  detail: 'Lo retirás en la sucursal de Andreani más cercana.', quote: 'suc', icon: 'buildings', zone: 'Todo el país, a sucursal', carrier: 'Andreani' },
 ];
 const URGENT_PRICE = 9000;
+const URGENT_TIME = '3 hs';
+
+/* ---------- Código postal y cotización de envío ----------
+   Zonas aproximadas por código postal de 4 cifras: 1000-1499 CABA, 1500-1999 GBA.
+   En la versión final, Andreani cotiza desde el servidor con las credenciales del local.
+   SIMULADO: tarifa base por región + recargo por kilo, calibrado con cotizaciones reales
+   de la web actual (12/2026). */
+const cpDigits = (v) => { const m = String(v || '').toUpperCase().replace(/\s/g, '').match(/^(?:[A-Z])?(\d{4})(?:[A-Z]{3})?$/); return m ? m[1] : ''; };
+function cpArea(cp) {
+  const n = +cpDigits(cp);
+  if (!n) return '';
+  if (n >= 1000 && n <= 1499) return 'caba';
+  if (n >= 1500 && n <= 1999) return 'gba';
+  return 'interior';
+}
+const AREA_NAMES = { caba: 'CABA', gba: 'GBA', interior: 'Interior del país' };
+// Opciones que corresponden a un código postal. Sin código postal, solo retiro.
+const shippingFor = (cp) => SHIPPING.filter((s) => s.pickup || (cpArea(cp) && (!s.area || s.area === cpArea(cp))));
+
+function packageKg(items) {
+  let kg = 0.15; // sobre y protección
+  items.forEach((it) => {
+    if (isProd(it)) {
+      const m = String(it.name).match(/(\d+)\s*[×x]\s*(\d+)/);
+      const area = m ? m[1] * m[2] : 150;
+      kg += it.qty * (0.3 + area * 0.0004);
+    } else {
+      const s = sizeById(it.size);
+      kg += itemQty(it) * s.w * s.h * 0.000025; // papel fotográfico, unos 250 g/m²
+    }
+  });
+  return kg;
+}
+function quoteAndreani(kind, cp, items) {
+  const n = +cpDigits(cp);
+  if (!n) return null;
+  const region = n < 2000 ? 'amba' : (n >= 8000 || (n >= 3300 && n < 3700) || (n >= 4000 && n < 5000)) ? 'lejos' : 'centro';
+  const T = {
+    dom: { amba: [11539, 1700], centro: [12969, 3000], lejos: [14578, 3800] },
+    suc: { amba: [8793, 800],   centro: [10433, 3200], lejos: [11304, 3800] },
+  }[kind][region];
+  return Math.round(T[0] + Math.max(0, packageKg(items) - 0.5) * T[1]);
+}
+// Precio de una opción para un carrito. null = falta el código postal para cotizar.
+function shipPrice(ship, cart) {
+  if (!ship) return 0;
+  if (ship.quote) return quoteAndreani(ship.quote, cart.cp, cart.items);
+  return ship.price;
+}
 
 // Cupones de ejemplo para la demo.
 const COUPONS = {
@@ -100,11 +152,13 @@ const store = {
   del(key) { localStorage.removeItem('itf_' + key); },
 };
 
-const emptyCart = () => ({ items: [], coupon: null, shipping: null, urgent: false });
+const emptyCart = () => ({ items: [], coupon: null, shipping: null, urgent: false, cp: '' });
 function getCart() {
   const c = { ...emptyCart(), ...store.get('cart', {}) };
-  // Un carrito guardado con una opción de envío que ya no existe vuelve a pedir el envío.
-  if (c.shipping && !SHIPPING.some((s) => s.id === c.shipping)) c.shipping = null;
+  // Una opción de envío que ya no existe, o que no corresponde al código postal, vuelve a pedir el envío.
+  if (c.shipping && !shippingFor(c.cp).some((s) => s.id === c.shipping)) c.shipping = null;
+  // El urgente es solo para retirar en el local del Centro.
+  if (c.urgent && !(SHIPPING.find((s) => s.id === c.shipping) || {}).urgentOk) c.urgent = false;
   return c;
 }
 const saveCart = (c) => { const ok = store.set('cart', c); updateCartBadge(); return ok; };
@@ -174,12 +228,13 @@ function priceOrder(cart, payment = null) {
   const products = afterQty - couponAmt;
   const minAdj = lines.length && products < MIN_ORDER ? MIN_ORDER - products : 0;
   const ship = SHIPPING.find((s) => s.id === cart.shipping) || null;
-  const shipping = ship ? ship.price : 0;
-  const urgent = cart.urgent ? URGENT_PRICE : 0;
+  const shipQuote = shipPrice(ship, cart);
+  const shipping = shipQuote || 0;
+  const urgent = cart.urgent && ship && ship.urgentOk ? URGENT_PRICE : 0;
   const base = products + minAdj + shipping + urgent;
   const mpFee = payment === 'mp' ? Math.round(base * MP_FEE_PCT / 100) : 0;
 
-  return { lines, qtyBySize, gross, qtyDisc, coupon, couponAmt, products, minAdj, ship, shipping, urgent, mpFee, total: base + mpFee };
+  return { lines, qtyBySize, gross, qtyDisc, coupon, couponAmt, products, minAdj, ship, shipping, shipQuote, urgent, mpFee, total: base + mpFee };
 }
 
 /* ---------- Tema claro / oscuro ---------- */
@@ -349,7 +404,7 @@ function renderFooter() {
       </div>
       <div>
         <h3>Local</h3>
-        <p><a class="f-link" href="https://maps.app.goo.gl/vxKLDPZxLKf8Ey1t6" target="_blank" rel="noopener"><i class="i-pin" aria-hidden="true"></i><span>Bolívar 238, CABA (C1066AAF)</span></a><br>Lunes a viernes de 10 a 16</p>
+        <p><a class="f-link" href="https://maps.app.goo.gl/vxKLDPZxLKf8Ey1t6" target="_blank" rel="noopener"><i class="i-pin" aria-hidden="true"></i><span>Bolívar 238, CABA (C1066AAF)</span></a><br>Lunes a viernes de 10 a 16<br><a href="envios.html#retiro">Retiro en Saavedra</a></p>
       </div>
       <div>
         <h3><a href="contacto.html">Contacto</a></h3>
@@ -433,8 +488,8 @@ function totalsHTML(o, { showMinNote = true } = {}) {
       ${o.qtyDisc ? row('Descuento por cantidad', '- ' + fmt(o.qtyDisc), 'is-saving') : ''}
       ${o.coupon ? row(`Cupón ${esc(o.coupon.code)}`, '- ' + fmt(o.couponAmt), 'is-saving') : ''}
       ${o.minAdj ? row('Ajuste a compra mínima', fmt(o.minAdj), 'is-adjust') : ''}
-      ${row('Envío', o.ship ? (o.ship.price ? (o.ship.from ? 'desde ' : '') + fmt(o.ship.price) : 'Gratis') : '<span class="muted">A elegir</span>')}
-      ${o.urgent ? row('Pedido urgente 2 hs', fmt(o.urgent)) : ''}
+      ${row('Envío', !o.ship ? '<span class="muted">A elegir</span>' : o.shipQuote == null ? '<span class="muted">Falta el código postal</span>' : o.shipping ? fmt(o.shipping) : 'Gratis')}
+      ${o.urgent ? row(`Retiro urgente ${URGENT_TIME}`, fmt(o.urgent)) : ''}
       ${o.mpFee ? row(`Comisión Mercado Pago (${MP_FEE_PCT}%)`, fmt(o.mpFee)) : ''}
       <div class="sum-row sum-total"><dt>Total</dt><dd>${fmt(o.total)}</dd></div>
     </dl>
@@ -457,8 +512,8 @@ function seedDemo(kind) {
     const day = (n) => new Date(Date.now() - n * 864e5).toISOString();
     const order = (no, n, status, items, shipId, payment) => {
       const sh = SHIPPING.find((x) => x.id === shipId);
-      const total = priceOrder({ ...emptyCart(), items, shipping: shipId }, payment).total;
-      return { no, date: day(n), status, items, total, payment, email: user.email, nombre: user.nombre, shipId, ship: sh.name, pickup: !!sh.pickup, urgent: false, address: sh.pickup ? '' : 'Av. Corrientes 1847, 3° B, CABA, 1045' };
+      const total = priceOrder({ ...emptyCart(), items, shipping: shipId, cp: '1045' }, payment).total;
+      return { no, date: day(n), status, items, total, payment, email: user.email, nombre: user.nombre, shipId, cp: '1045', ship: sh.name, pickup: !!sh.pickup, urgent: false, address: sh.pickup ? '' : 'Av. Corrientes 1847, 3° B, CABA, 1045' };
     };
     store.set('orders', [
       order('IT-482913', 0, 'pago', [{ id: 'o1', size: '10x15', paper: 'brillo', border: 'sin', photos: ph([1011, 1015, 1025, 1027, 1035, 1062]).map((p) => ({ ...p, qty: 4 })) }], 'retiro-centro', 'transferencia'),
@@ -477,7 +532,7 @@ function seedDemo(kind) {
         { id: 'd2', size: '15x21', paper: 'mate', border: 'con', photos: ph([1039, 1016]) },
         { id: 'd3', kind: 'prod', slug: 'porta-retrato-10x15-marco-fino', name: 'Porta Retrato 10×15 marco fino', img: 'assets/img/productos/bda_1-300x400.jpg', unit: 3999, qty: 2, opts: { Color: 'Negro' } },
       ];
-  store.set('cart', { items, coupon: null, shipping: kind === 'pago' ? 'retiro-centro' : null, urgent: false });
+  store.set('cart', { items, coupon: null, shipping: kind === 'pago' ? 'retiro-centro' : null, urgent: false, cp: '' });
   if (kind === 'pago') store.set('customer', { nombre: 'Lucía', apellido: 'Ferreyra', dni: '34567812', telefono: '11 4785-2290', email: 'lucia.ferreyra@correo.com', pais: 'Argentina', region: 'Ciudad Autónoma de Buenos Aires', direccion: '', localidad: '', cp: '' });
 }
 

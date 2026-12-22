@@ -115,26 +115,52 @@ window.PAGES.carrito = function () {
       </form>`;
   }
 
-  function shippingBlock(c) {
+  function optCard(s, c) {
+    const price = shipPrice(s, c);
     return `
-      <fieldset class="opt-group" style="border:0;padding:0;margin:0">
-        <legend class="sr-only">Forma de entrega</legend>
-        ${SHIPPING.map((s) => `
           <label class="opt-card">
             <input type="radio" name="shipping" value="${s.id}" ${c.shipping === s.id ? 'checked' : ''}>
             <span class="radio" aria-hidden="true"></span>
             <i class="ph ph-${s.icon} opt-icon" aria-hidden="true"></i>
-            <span class="opt-body"><strong>${s.name}</strong><span>${s.detail}</span></span>
-            <span class="opt-price">${s.price ? (s.from ? 'desde ' : '') + fmt(s.price) : 'Gratis'}</span>
-          </label>`).join('')}
-      </fieldset>
-      <label class="check" style="margin-top:.5rem">
-        <input type="checkbox" name="urgent" ${c.urgent ? 'checked' : ''}>
-        <span><strong>Pedido urgente en 2 hs</strong> <span class="muted">(+ ${fmt(URGENT_PRICE)})</span></span>
-      </label>`;
+            <span class="opt-body"><strong>${s.name}</strong><span>${s.detail}${s.quote ? ' Cotizado para tu código postal.' : ''}</span></span>
+            <span class="opt-price">${price ? fmt(price) : 'Gratis'}</span>
+          </label>
+          ${s.urgentOk && c.shipping === s.id ? `
+          <label class="check opt-sub">
+            <input type="checkbox" name="urgent" ${c.urgent ? 'checked' : ''}>
+            <span><strong>Retiro urgente en ${URGENT_TIME}</strong> <span class="muted">(+ ${fmt(URGENT_PRICE)})</span></span>
+          </label>` : ''}`;
   }
 
-  function render(couponError = '', couponValue = '') {
+  function shippingBlock(c, cpError = '') {
+    const opts = shippingFor(c.cp);
+    const pick = opts.filter((s) => s.pickup);
+    const send = opts.filter((s) => !s.pickup);
+    return `
+      <fieldset class="opt-group" style="border:0;padding:0;margin:0">
+        <legend class="ship-legend">Retirás sin cargo</legend>
+        ${pick.map((s) => optCard(s, c)).join('')}
+      </fieldset>
+      <div class="ship-send">
+        <h3 class="ship-legend">Te lo enviamos</h3>
+        <form class="field" id="cp-form" novalidate>
+          <label for="cp">Código postal</label>
+          <div class="coupon-row">
+            <input class="input" id="cp" name="cp" inputmode="numeric" autocomplete="postal-code" placeholder="Ej: 1425" value="${esc(c.cp)}" ${cpError ? 'aria-invalid="true"' : ''} aria-describedby="cp-help cp-err">
+            <button class="btn btn-ghost" type="submit">${c.cp ? 'Cambiar' : 'Ver envíos'}</button>
+          </div>
+          <span class="field-error" id="cp-err" ${cpError ? '' : 'hidden'}>${esc(cpError)}</span>
+          <span class="field-help" id="cp-help">${c.cp ? `Zona: <b>${AREA_NAMES[cpArea(c.cp)]}</b>.` : 'Con tu código postal te mostramos los envíos y su precio.'}</span>
+        </form>
+        ${send.length ? `
+        <fieldset class="opt-group" style="border:0;padding:0;margin:0">
+          <legend class="sr-only">Envío a domicilio o a sucursal</legend>
+          ${send.map((s) => optCard(s, c)).join('')}
+        </fieldset>` : ''}
+      </div>`;
+  }
+
+  function render(couponError = '', couponValue = '', cpError = '') {
     const c = getCart();
     document.body.classList.remove('has-paybar');
     if (!c.items.length) {
@@ -159,7 +185,7 @@ window.PAGES.carrito = function () {
           </section>
           <section class="co-section" aria-labelledby="h-ship" id="envio">
             <h2 id="h-ship"><i class="ph ph-truck" aria-hidden="true"></i>¿Cómo lo recibís?</h2>
-            ${shippingBlock(c)}
+            ${shippingBlock(c, cpError)}
           </section>
           <section class="co-section" aria-labelledby="h-coupon">
             <h2 id="h-coupon"><i class="ph ph-ticket" aria-hidden="true"></i>Cupón de descuento</h2>
@@ -210,6 +236,21 @@ window.PAGES.carrito = function () {
   });
 
   root.addEventListener('submit', (e) => {
+    if (e.target.id === 'cp-form') {
+      e.preventDefault();
+      const raw = e.target.elements.cp.value.trim();
+      const cp = cpDigits(raw);
+      if (!cp || +cp < 1000) { render('', '', raw ? 'Revisá el código postal: son 4 números, como 1425.' : 'Escribí tu código postal.'); $('#cp').value = raw; $('#cp').focus(); return; }
+      const c = getCart();
+      c.cp = cp;
+      saveCart(c);
+      const y = scrollY;
+      render();
+      scrollTo(0, y);
+      const first = $('#envio .ship-send input[name="shipping"]');
+      if (first) first.focus({ preventScroll: true });
+      return;
+    }
     if (e.target.id !== 'coupon-form') return;
     e.preventDefault();
     const code = e.target.elements.coupon.value.trim().toUpperCase();
@@ -222,7 +263,7 @@ window.PAGES.carrito = function () {
 
   root.addEventListener('change', (e) => {
     const c = getCart();
-    if (e.target.name === 'shipping') c.shipping = e.target.value;
+    if (e.target.name === 'shipping') { c.shipping = e.target.value; if (!SHIPPING.find((x) => x.id === c.shipping).urgentOk) c.urgent = false; }
     else if (e.target.name === 'urgent') c.urgent = e.target.checked;
     else return;
     saveCart(c);
