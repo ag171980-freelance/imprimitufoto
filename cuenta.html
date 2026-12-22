@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi cuenta | Imprimí tus fotos</title>
+  <meta name="robots" content="noindex">
+  <script>(function(){var q=new URLSearchParams(location.search).get('theme'),s=null;try{s=JSON.parse(localStorage.getItem('itf_theme'))}catch(e){}document.documentElement.dataset.theme=q||s||'light'})()</script>
+  <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/icons/regular/style.css">
+  <link rel="stylesheet" href="assets/icons/fill/style.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="icon" href="assets/img/logo.png">
+</head>
+<body data-page="cuenta">
+  <header id="site-header"></header>
+
+  <main class="container account">
+    <div class="acc-head">
+      <span class="auth-icon auth-avatar" id="acc-initial" aria-hidden="true"></span>
+      <div>
+        <h1 class="h-section" id="acc-hello">Mi cuenta</h1>
+        <p class="muted" id="acc-mail"></p>
+      </div>
+      <button class="link-btn acc-out" type="button" id="acc-out"><i class="ph ph-sign-out" aria-hidden="true"></i>Cerrar sesión</button>
+    </div>
+
+    <div class="acc-cart" id="acc-cart" hidden></div>
+
+    <div class="co-grid acc-grid">
+      <section class="co-section" id="pedidos" aria-labelledby="h-orders" tabindex="-1">
+        <h2 id="h-orders"><i class="ph ph-package" aria-hidden="true"></i>Mis pedidos</h2>
+        <div id="orders"></div>
+      </section>
+
+      <aside class="co-side" id="datos" aria-labelledby="h-data">
+        <div class="summary">
+          <div class="acc-card-head">
+            <h2 id="h-data">Mis datos</h2>
+            <button class="link-btn" type="button" id="data-edit">Editar</button>
+          </div>
+          <div id="data-view"></div>
+
+          <form id="data-form" novalidate hidden>
+            <div class="form-grid two">
+              <div class="field">
+                <label for="nombre">Nombre</label>
+                <input class="input" id="nombre" name="nombre" autocomplete="given-name" required>
+                <span class="field-error" hidden></span>
+              </div>
+              <div class="field">
+                <label for="apellido">Apellido</label>
+                <input class="input" id="apellido" name="apellido" autocomplete="family-name" required>
+                <span class="field-error" hidden></span>
+              </div>
+              <div class="field">
+                <label for="telefono">Teléfono</label>
+                <input class="input" id="telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel" required>
+                <span class="field-error" hidden></span>
+              </div>
+              <div class="field">
+                <label for="dni">DNI <span class="opt">(opcional)</span></label>
+                <input class="input" id="dni" name="dni" inputmode="numeric" autocomplete="off">
+                <span class="field-error" hidden></span>
+              </div>
+              <div class="field span-2">
+                <label for="direccion">Dirección <span class="opt">(opcional)</span></label>
+                <input class="input" id="direccion" name="direccion" autocomplete="street-address" placeholder="Calle, número, piso y depto">
+              </div>
+              <div class="field">
+                <label for="localidad">Localidad <span class="opt">(opcional)</span></label>
+                <input class="input" id="localidad" name="localidad" autocomplete="address-level2">
+              </div>
+              <div class="field">
+                <label for="cp">Código postal <span class="opt">(opcional)</span></label>
+                <input class="input" id="cp" name="cp" autocomplete="postal-code" inputmode="numeric">
+              </div>
+              <div class="field span-2">
+                <label for="region">Provincia <span class="opt">(opcional)</span></label>
+                <select class="select" id="region" name="region" autocomplete="address-level1">
+                  <option value="">Elegí una opción</option>
+                  <option>Ciudad Autónoma de Buenos Aires</option><option>Buenos Aires</option><option>Catamarca</option><option>Chaco</option><option>Chubut</option><option>Córdoba</option><option>Corrientes</option><option>Entre Ríos</option><option>Formosa</option><option>Jujuy</option><option>La Pampa</option><option>La Rioja</option><option>Mendoza</option><option>Misiones</option><option>Neuquén</option><option>Río Negro</option><option>Salta</option><option>San Juan</option><option>San Luis</option><option>Santa Cruz</option><option>Santa Fe</option><option>Santiago del Estero</option><option>Tierra del Fuego</option><option>Tucumán</option>
+                </select>
+              </div>
+            </div>
+            <p class="field-help">El correo no se cambia desde acá. Si lo necesitás, <a href="contacto.html">escribinos</a>.</p>
+            <label class="check"><input type="checkbox" name="promos">Quiero recibir descuentos y promociones por correo</label>
+            <div class="acc-form-btns">
+              <button class="btn btn-primary" type="submit">Guardar cambios</button>
+              <button class="btn btn-ghost" type="button" id="data-cancel">Cancelar</button>
+            </div>
+          </form>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/cuenta.js"></script>
+</body>
+</html>

@@ -113,8 +113,18 @@ window.PAGES.pago = function () {
       return;
     }
     const o = priceOrder(cart, payment);
-    const order = { no: 'IT-' + String(Date.now()).slice(-6), total: o.total, payment, ship: ship.name, pickup: ship.pickup, date: new Date().toISOString() };
+    const user = store.get('user', null);
+    const address = ship.pickup ? '' : [customer.direccion, customer.localidad, customer.region, customer.cp].filter(Boolean).join(', ');
+    const order = {
+      no: 'IT-' + String(Date.now()).slice(-6), total: o.total, payment, ship: ship.name, shipId: ship.id, pickup: !!ship.pickup,
+      urgent: !!cart.urgent, address, date: new Date().toISOString(),
+      // Transferencia espera el comprobante; efectivo y Mercado Pago (aprobado en la demo) pasan a producción.
+      status: payment === 'transferencia' ? 'pago' : 'produccion',
+      email: (user && user.email) || customer.email || '', nombre: customer.nombre,
+      items: cart.items, coupon: cart.coupon,
+    };
     store.set('lastOrder', order);
+    saveOrder(order);
     store.set('cart', emptyCart());
     store.del('payment');
     updateCartBadge();
@@ -159,7 +169,10 @@ function showDone(order, customer) {
           <p class="order-no">Número de pedido <b>${order.no}</b>. ${order.pickup ? 'Lo retirás en: ' : 'Entrega: '}${esc(lcFirst(order.ship))}.</p>
         </div>
         ${byPayment[order.payment]}
-        <a class="btn btn-primary" href="index.html">Volver al inicio</a>
+        ${store.get('user', null)
+          ? `<div class="done-actions"><a class="btn btn-primary" href="cuenta.html#pedidos">Ver mis pedidos</a><a class="btn btn-ghost" href="index.html">Volver al inicio</a></div>`
+          : `<a class="btn btn-primary" href="index.html">Volver al inicio</a>
+             <p class="muted done-signup"><a href="registro.html?volver=cuenta.html">Creá una cuenta</a> con ${order.email ? `<b>${esc(order.email)}</b>` : 'tu correo'} para seguir este pedido y comprar más rápido la próxima vez.</p>`}
       </div>
     </div>`;
   scrollTo(0, 0);

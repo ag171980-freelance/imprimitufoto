@@ -123,6 +123,31 @@ function cartCountLabel(c = getCart()) {
   return parts.join(' y ');
 }
 
+/* ---------- Pedidos confirmados (Mi cuenta) ----------
+   Estados simulados. En la versión final los cambia el local desde el panel. */
+const ORDER_STATUS = {
+  pago:       { label: 'Esperando el pago', icon: 'hourglass-medium', tone: 'warn' },
+  produccion: { label: 'En producción',     icon: 'printer',          tone: '' },
+  listo:      { label: 'Listo para retirar', icon: 'storefront',      tone: 'ok' },
+  enviado:    { label: 'En camino',          icon: 'truck',           tone: '' },
+  entregado:  { label: 'Entregado',          icon: 'check-circle',    tone: 'done' },
+};
+const getOrders = () => store.get('orders', []);
+// Pedidos de la cuenta: los que se hicieron con ese correo, con o sin sesión iniciada.
+const ordersFor = (email) => getOrders().filter((o) => o.email && email && o.email.toLowerCase() === email.toLowerCase());
+// Guarda el pedido sin el aviso de "no hay espacio": si las fotos no entran, se guarda sin ellas.
+function saveOrder(order) {
+  const list = [order, ...getOrders()].slice(0, 20);
+  try { localStorage.setItem('itf_orders', JSON.stringify(list)); return; } catch { /* sigue sin fotos */ }
+  const slim = (o) => ({ ...o, items: o.items.map((it) => (it.photos ? { ...it, photos: it.photos.map((ph) => ({ ...ph, src: '' })) } : it)) });
+  try { localStorage.setItem('itf_orders', JSON.stringify([slim(order), ...getOrders()].slice(0, 20))); } catch { /* sin historial */ }
+}
+/* "48 × 10×15, brillo" o "2 × Porta Retrato 10×15, negro" */
+function lineLabel(it) {
+  if (isProd(it)) return `${it.qty} × ${it.name}${Object.values(it.opts || {}).map((v) => ', ' + String(v).toLowerCase()).join('')}`;
+  return `${itemQty(it)} × ${sizeById(it.size).name}, ${PAPERS[it.paper].toLowerCase()}`;
+}
+
 /* Calcula todo el pedido. Devuelve líneas y totales. */
 function priceOrder(cart, payment = null) {
   const qtyBySize = {};
@@ -220,7 +245,8 @@ function renderHeader() {
           ? `<div class="user-menu">
                <button class="icon-btn user-btn" type="button" aria-expanded="false" aria-haspopup="true"><i class="ph ph-user-circle" aria-hidden="true"></i><span class="hide-sm">Hola, ${esc(user.nombre || 'cliente')}</span></button>
                <div class="user-pop" hidden>
-                 <a href="carrito.html">Mi pedido</a>
+                 <a href="cuenta.html" ${page === 'cuenta' ? 'aria-current="page"' : ''}>Mi cuenta</a>
+                 <a href="cuenta.html#pedidos">Mis pedidos</a>
                  <button type="button" data-logout>Cerrar sesión</button>
                </div>
              </div>`
@@ -283,6 +309,8 @@ function renderHeader() {
     document.addEventListener('click', () => { const p = $('.user-pop', el); if (p) p.hidden = true; });
     $('[data-logout]', el).addEventListener('click', () => {
       store.del('user');
+      // Mi cuenta no tiene sentido sin sesión: se vuelve al inicio.
+      if (page === 'cuenta') { location.href = 'index.html'; return; }
       toast('Cerraste sesión.', 'info');
       renderHeader();
     });
@@ -417,9 +445,31 @@ function totalsHTML(o, { showMinNote = true } = {}) {
 /* ---------- Pedido de ejemplo para presentar la demo ----------
    ?demo=pedido  carrito con varias copias (supera el mínimo)
    ?demo=minimo  carrito chico, debajo de la compra mínima
-   ?demo=pago    carrito + datos cargados, para ir directo al pago */
+   ?demo=pago    carrito + datos cargados, para ir directo al pago
+   ?demo=cuenta  sesión iniciada con tres pedidos anteriores (cuenta.html) */
 function seedDemo(kind) {
   const ph = (ids) => ids.map((id) => ({ name: 'foto-' + id + '.jpg', src: 'https://picsum.photos/id/' + id + '/420/560', land: false, qty: 1 }));
+  if (kind === 'cuenta') {
+    const user = { nombre: 'Lucía', apellido: 'Ferreyra', email: 'lucia.ferreyra@correo.com', telefono: '11 4785-2290', promos: true };
+    store.set('account', user);
+    store.set('user', user);
+    store.set('customer', { ...user, dni: '34567812', pais: 'Argentina', region: 'Ciudad Autónoma de Buenos Aires', direccion: 'Av. Corrientes 1847, 3° B', localidad: 'CABA', cp: '1045' });
+    const day = (n) => new Date(Date.now() - n * 864e5).toISOString();
+    const order = (no, n, status, items, shipId, payment) => {
+      const sh = SHIPPING.find((x) => x.id === shipId);
+      const total = priceOrder({ ...emptyCart(), items, shipping: shipId }, payment).total;
+      return { no, date: day(n), status, items, total, payment, email: user.email, nombre: user.nombre, shipId, ship: sh.name, pickup: !!sh.pickup, urgent: false, address: sh.pickup ? '' : 'Av. Corrientes 1847, 3° B, CABA, 1045' };
+    };
+    store.set('orders', [
+      order('IT-482913', 0, 'pago', [{ id: 'o1', size: '10x15', paper: 'brillo', border: 'sin', photos: ph([1011, 1015, 1025, 1027, 1035, 1062]).map((p) => ({ ...p, qty: 4 })) }], 'retiro-centro', 'transferencia'),
+      order('IT-471205', 6, 'listo', [
+        { id: 'o2', size: '15x21', paper: 'mate', border: 'con', photos: ph([1039, 1016, 64]) },
+        { id: 'o3', kind: 'prod', slug: 'porta-retrato-10x15-marco-fino', name: 'Porta Retrato 10×15 marco fino', img: 'assets/img/productos/bda_1-300x400.jpg', unit: 3999, qty: 2, opts: { Color: 'Negro' } },
+      ], 'retiro-centro', 'efectivo'),
+      order('IT-436877', 41, 'entregado', [{ id: 'o4', size: '10x15', paper: 'brillo', border: 'sin', photos: ph([237, 1062, 1025, 1011, 1027, 1035, 1015, 64]).map((p) => ({ ...p, qty: 8 })) }], 'caba', 'mp'),
+    ]);
+    return;
+  }
   const items = kind === 'minimo'
     ? [{ id: 'd1', size: '13x18', paper: 'brillo', border: 'sin', photos: ph([1027]) }]
     : [

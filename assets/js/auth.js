@@ -43,8 +43,8 @@ function fillSigned(user, back) {
   $('#signed-initial').textContent = (user.nombre || user.email).trim().charAt(0).toUpperCase();
   const labels = { 'datos.html': 'Seguir con la compra', 'carrito.html': 'Volver al carrito', 'revelar.html': 'Volver a subir fotos' };
   const cont = $('#signed-continue');
-  cont.href = back || 'index.html';
-  cont.textContent = labels[back.split('?')[0]] || (back ? 'Seguir' : 'Ir al inicio');
+  cont.href = back || 'cuenta.html';
+  cont.textContent = labels[back.split('?')[0]] || (back ? 'Seguir' : 'Ir a mi cuenta');
   return cont;
 }
 function initSignOut(onDone) {

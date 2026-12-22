@@ -1365,3 +1365,52 @@ h2 .i-pin { width: 1em; height: 1em; vertical-align: -0.12em; }
 }
 @media (max-width: 1023px) { .auth-main { align-items: start; padding-top: 32px; } }
 .email-taken a { color: var(--text); font-weight: 600; }
+
+/* ---------- Mi cuenta ---------- */
+.account { padding-top: 32px; }
+.acc-head { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; align-items: center; }
+.acc-head h1 { overflow-wrap: anywhere; }
+.acc-out { display: inline-flex; align-items: center; gap: .4rem; grid-column: 1 / -1; justify-self: start; }
+@media (min-width: 640px) { .acc-head { grid-template-columns: auto 1fr auto; } .acc-out { grid-column: auto; } }
+.acc-cart { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: 24px; padding: 14px 18px; border-radius: var(--r-surf); background: var(--accent-soft); }
+.acc-cart > i { font-size: 1.4rem; }
+.acc-cart span { flex: 1 1 220px; }
+.acc-grid { padding-top: 28px; }
+.acc-grid > * { min-width: 0; }
+.acc-grid > .co-section:focus { outline: none; }
+.acc-card-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.acc-data { margin: 0; display: grid; gap: .85rem; }
+.acc-data dt { font-size: .82rem; color: var(--muted); }
+.acc-data dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.acc-form-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#data-form { display: grid; gap: 1rem; }
+#data-form[hidden] { display: none; }
+#data-form .field-help a { color: var(--text); font-weight: 600; }
+
+.order-card { display: grid; gap: 14px; padding: 20px; border-radius: var(--r-surf); background: var(--surface); border: 1px solid var(--line); }
+.order-card + .order-card { margin-top: 12px; }
+.oc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: .6rem 1rem; }
+.oc-head h3 { font-size: 1.2rem; }
+.oc-head p { font-size: .93rem; margin-top: .2rem; }
+.oc-status.is-warn { background: var(--accent-soft); color: var(--text); }
+.oc-status.is-ok { background: var(--ok-soft); color: var(--ok); }
+.oc-status.is-done { background: var(--surface-2); color: var(--muted); }
+.oc-thumbs { display: flex; gap: 8px; }
+.oc-thumbs .tp { flex: 0 1 52px; min-width: 0; aspect-ratio: 3 / 4; padding: 3px; background: var(--paper); box-shadow: var(--shadow); }
+.oc-thumbs .tp img { width: 100%; height: 100%; object-fit: cover; }
+.oc-more { display: grid; place-items: center; flex: 0 1 52px; min-width: 0; aspect-ratio: 3 / 4; border-radius: 6px; background: var(--surface-2); color: var(--muted); font-weight: 700; font-size: .9rem; }
+.oc-note { font-size: .95rem; color: var(--muted); }
+.oc-note a { color: var(--text); font-weight: 600; }
+.oc-detail summary { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; cursor: pointer; list-style: none; }
+.oc-detail summary::-webkit-details-marker { display: none; }
+.oc-detail summary i { transition: transform .25s var(--ease); }
+.oc-detail[open] summary i { transform: rotate(180deg); }
+.oc-body { display: grid; gap: 1rem; padding-top: 14px; }
+.oc-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; padding-top: 14px; border-top: 1px solid var(--line); }
+.oc-total { display: grid; }
+.oc-total small { font-size: .82rem; color: var(--muted); }
+.oc-total b { font-size: 1.25rem; font-stretch: 108%; }
+.oc-foot .btn i { font-size: 1.1rem; }
+
+.done-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.done-signup a { color: var(--text); font-weight: 700; }

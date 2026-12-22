@@ -19,12 +19,14 @@ Todo el estado (carrito, sesión, datos) se guarda en el navegador con localStor
 | carrito.html | Detalle de productos, compra mínima, cupón, envíos y total |
 | datos.html | Datos del comprador |
 | pago.html | Transferencia, efectivo al retirar o Mercado Pago, y confirmación |
+| cuenta.html | Mi cuenta (solo con sesión iniciada; si no, manda a ingresar). Pedidos hechos con el correo de la cuenta, con estado, qué hacer según el estado (transferir, retirar, etc.), detalle y "Repetir pedido", que los vuelve a cargar al carrito. Datos editables, que también completan el checkout. Los estados son simulados: transferencia queda en "Esperando el pago", efectivo y Mercado Pago pasan a "En producción". En la versión final los cambia el local desde el panel |
 | ingresar.html / registro.html | Inicio de sesión y registro (simulados: cualquier dato válido funciona). Ingresar tiene recuperación de contraseña (`#recuperar`), aviso de mayúsculas, vista de "Ya ingresaste" con cierre de sesión, y vuelve a la página desde la que se entró (`?volver=`). Registro tiene lo mismo, más nivel de seguridad de la contraseña en texto y, si el correo ya tiene cuenta en el navegador, ofrece ingresar o recuperar la contraseña. Al crear la cuenta vuelve a la página de origen con un aviso. |
 
 ## Atajos para presentar
 - `carrito.html?demo=pedido`: carrito cargado que supera el mínimo y tiene descuento.
 - `carrito.html?demo=minimo`: pedido de $ 1.300, muestra el aviso de compra mínima.
 - `pago.html?demo=pago`: salta directo al pago con datos cargados.
+- `cuenta.html?demo=cuenta`: sesión iniciada con tres pedidos en distintos estados.
 - `?theme=dark` o `?theme=light` en cualquier página fuerza el modo.
 - Cupones de prueba: `BIENVENIDA10`, `VERANO15`.
 
