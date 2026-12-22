@@ -1364,3 +1364,4 @@ h2 .i-pin { width: 1em; height: 1em; vertical-align: -0.12em; }
   .auth-card:not([hidden]) { animation: rise .5s var(--ease) both; }
 }
 @media (max-width: 1023px) { .auth-main { align-items: start; padding-top: 32px; } }
+.email-taken a { color: var(--text); font-weight: 600; }

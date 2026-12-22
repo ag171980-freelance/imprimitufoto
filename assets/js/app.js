@@ -474,5 +474,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const page = document.body.dataset.page;
   const init = window.PAGES && window.PAGES[page];
   if (init) init();
+  // Recién creada la cuenta (registro.html): aviso en la página a la que se volvió.
+  try {
+    const hi = sessionStorage.getItem('itf_welcome');
+    if (hi !== null) { sessionStorage.removeItem('itf_welcome'); toast(`Listo${hi ? ', ' + hi : ''}: ya creaste tu cuenta.`); }
+  } catch (e) { /* sin sessionStorage no hay aviso */ }
 });
 window.PAGES = window.PAGES || {};

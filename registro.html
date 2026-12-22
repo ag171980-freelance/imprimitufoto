@@ -17,7 +17,7 @@
   <main class="auth">
     <div class="auth-main">
       <form class="auth-card" id="signup" novalidate>
-        <div style="display:grid;gap:.6rem">
+        <div class="auth-head">
           <h1>Creá tu cuenta</h1>
           <p class="lead">Guardamos tus datos para que el próximo pedido sea más rápido.</p>
         </div>
@@ -35,8 +35,9 @@
         </div>
         <div class="field">
           <label for="email">Correo electrónico</label>
-          <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="nombre@correo.com" required>
+          <input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="nombre@correo.com" required>
           <span class="field-error" hidden></span>
+          <span class="field-help email-taken" id="email-taken" hidden>¿Es tuya? <a href="ingresar.html" id="taken-login">Ingresá con ese correo</a> o <a href="ingresar.html#recuperar" id="taken-recover">recuperá la contraseña</a>.</span>
         </div>
         <div class="field">
           <label for="telefono">Teléfono</label>
@@ -51,13 +52,25 @@
             <button class="icon-btn" type="button" data-pw aria-label="Mostrar contraseña"><i class="ph ph-eye" aria-hidden="true"></i></button>
           </div>
           <div class="pw-meter" id="pw-meter" aria-hidden="true"><span></span><span></span><span></span></div>
-          <span class="field-help" id="pw-help">Al menos 8 caracteres.</span>
+          <span class="field-help" id="pw-help">Al menos 8 caracteres. <span id="pw-level" aria-live="polite"></span></span>
+          <span class="field-help caps-note" id="caps-note" hidden><i class="ph ph-arrow-fat-up" aria-hidden="true"></i>Tenés activadas las mayúsculas.</span>
           <span class="field-error" hidden></span>
         </div>
         <label class="check"><input type="checkbox" name="promos" checked>Quiero recibir descuentos y promociones por correo</label>
-        <button class="btn btn-primary btn-block" type="submit">Crear cuenta</button>
+        <button class="btn btn-primary btn-block" type="submit" id="signup-btn">Crear cuenta</button>
         <p class="auth-alt">¿Ya tenés cuenta? <a href="ingresar.html" id="login-link">Ingresá</a></p>
       </form>
+
+      <!-- Ya ingresó -->
+      <div class="auth-card" id="signed" hidden>
+        <span class="auth-icon auth-avatar" id="signed-initial" aria-hidden="true"></span>
+        <div class="auth-head">
+          <h1>Ya tenés la sesión iniciada</h1>
+          <p class="lead">Estás con la cuenta de <b id="signed-mail"></b>. Para crear otra, primero cerrá esta sesión.</p>
+        </div>
+        <a class="btn btn-primary btn-block" id="signed-continue" href="index.html">Seguir</a>
+        <p class="auth-alt">¿Querés crear otra cuenta? <button class="link-btn" type="button" id="signed-out">Cerrar sesión</button></p>
+      </div>
     </div>
     <div class="auth-side" aria-hidden="true">
       <div class="print as-2"><img src="https://picsum.photos/id/1035/500/690" alt=""></div>
