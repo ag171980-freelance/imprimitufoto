@@ -14,6 +14,7 @@ Todo el estado (carrito, sesión, datos) se guarda en el navegador con localStor
 | revelar.html | Subir fotos, elegir tamaño, papel y borde, precio con descuento (`?t=15x21`) |
 | producto.html | Álbumes, portarretratos y varios (`?p=<slug>`): galería, color o tamaño, fotos propias si el producto las lleva, cantidad y agregar al carrito. Datos en `assets/js/producto-data.js` |
 | envios.html | Costos de envío por zona, pedido urgente, puntos de retiro con horarios y mapa, tiempos de producción y qué hacer si algo llega mal. Costos y direcciones salen de `SHIPPING` en `assets/js/app.js` |
+| ayuda.html | Cómo pedir, otras formas de mandar fotos (WhatsApp HD con pasos para iPhone y Android, Dropbox, WeTransfer, Google Drive, iCloud), tabla de tamaño según resolución y preguntas frecuentes con buscador y filtro por tema. Textos tomados de las páginas de ayuda, preguntas frecuentes, resolución y papel de la web actual |
 | carrito.html | Detalle de productos, compra mínima, cupón, envíos y total |
 | datos.html | Datos del comprador |
 | pago.html | Transferencia, efectivo al retirar o Mercado Pago, y confirmación |

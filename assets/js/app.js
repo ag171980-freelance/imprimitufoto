@@ -186,7 +186,7 @@ function renderHeader() {
   const nav = [
     ['index.html#precios', 'Precios', ''],
     ['envios.html', 'Envíos', 'envios'],
-    ['index.html#ayuda', 'Ayuda', ''],
+    ['ayuda.html', 'Ayuda', 'ayuda'],
   ];
   el.className = 'site-header';
   el.innerHTML = `
