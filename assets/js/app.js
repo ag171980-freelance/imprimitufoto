@@ -24,11 +24,10 @@ const TIERS = [
 const MIN_ORDER = 7500;
 
 const SHIPPING = [
-// Precios del inicio de la web actual (12/2026). Horarios y direcciones, de sus preguntas frecuentes.
+// Precios del inicio de la web actual (12/2026). Horario del local, de sus preguntas frecuentes.
+// Punto de retiro en Saavedra: pendiente de confirmar con la dueña (ver README).
   { id: 'retiro-centro',   name: 'Retiro en el local del Centro', detail: 'Bolívar 238, CABA. Lunes a viernes de 10 a 16.', price: 0, pickup: true, icon: 'storefront',
     place: 'Centro', address: 'Bolívar 238, CABA', hours: 'Lunes a viernes de 10 a 16', maps: 'https://maps.app.goo.gl/vxKLDPZxLKf8Ey1t6' },
-  { id: 'retiro-saavedra', name: 'Retiro en Saavedra',            detail: 'Roque Pérez 4854, CABA. Lunes a viernes de 11 a 17.', price: 0, pickup: true, icon: 'map-pin',
-    place: 'Saavedra', address: 'Roque Pérez 4854, CABA', hours: 'Lunes a viernes de 11 a 17', maps: 'https://www.google.com/maps/search/?api=1&query=Roque+P%C3%A9rez+4854%2C+CABA' },
   { id: 'caba',  name: 'Envío a domicilio en CABA', detail: 'OCA o Mercado Envíos.',                 price: 6999,  icon: 'moped', zone: 'CABA', carrier: 'OCA o Mercado Envíos' },
   { id: 'gba',   name: 'Envío a GBA',               detail: 'Primer cordón, por OCA o Mercado Envíos.', price: 8999, icon: 'truck', zone: 'GBA, primer cordón', carrier: 'OCA o Mercado Envíos' },
   { id: 'gba2',  name: 'Envío a 2do cordón GBA',    detail: 'Segundo cordón, por OCA o Mercado Envíos.', price: 12999, icon: 'truck', zone: 'GBA, segundo cordón', carrier: 'OCA o Mercado Envíos' },
@@ -102,7 +101,12 @@ const store = {
 };
 
 const emptyCart = () => ({ items: [], coupon: null, shipping: null, urgent: false });
-const getCart = () => ({ ...emptyCart(), ...store.get('cart', {}) });
+function getCart() {
+  const c = { ...emptyCart(), ...store.get('cart', {}) };
+  // Un carrito guardado con una opción de envío que ya no existe vuelve a pedir el envío.
+  if (c.shipping && !SHIPPING.some((s) => s.id === c.shipping)) c.shipping = null;
+  return c;
+}
 const saveCart = (c) => { const ok = store.set('cart', c); updateCartBadge(); return ok; };
 /* Hay dos tipos de ítem: revelado (size + photos, cada foto con sus copias)
    y producto (kind 'prod': álbumes, portarretratos, varios; precio unitario fijo). */
@@ -310,7 +314,7 @@ function renderFooter() {
       </div>
       <div>
         <h3>Local</h3>
-        <p><a class="f-link" href="https://maps.app.goo.gl/vxKLDPZxLKf8Ey1t6" target="_blank" rel="noopener"><i class="i-pin" aria-hidden="true"></i><span>Bolívar 238, CABA (C1066AAF)</span></a><br>Lunes a viernes de 10 a 16<br><a href="envios.html#retiro">Retiro en Saavedra</a></p>
+        <p><a class="f-link" href="https://maps.app.goo.gl/vxKLDPZxLKf8Ey1t6" target="_blank" rel="noopener"><i class="i-pin" aria-hidden="true"></i><span>Bolívar 238, CABA (C1066AAF)</span></a><br>Lunes a viernes de 10 a 16</p>
       </div>
       <div>
         <h3><a href="contacto.html">Contacto</a></h3>

@@ -11,7 +11,7 @@ window.PAGES.contacto = function () {
         <h3>${esc(s.place)}</h3>
         <p class="ep-address">${esc(s.address)}</p>
         <p class="ep-hours"><i class="ph ph-clock" aria-hidden="true"></i>${esc(s.hours)}</p>
-        <p class="ct-place-kind">${i ? 'Punto de retiro' : 'Local y punto de retiro'}</p>
+        <p class="ct-place-kind">${s.id === 'retiro-centro' ? 'Local y punto de retiro' : 'Punto de retiro'}</p>
         <a class="btn btn-ghost btn-sm" href="${s.maps}" target="_blank" rel="noopener"><i class="i-pin" aria-hidden="true"></i>Cómo llegar</a>
       </div>
     </article>`).join('');

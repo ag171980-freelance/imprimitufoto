@@ -35,6 +35,7 @@ Todo el estado (carrito, sesión, datos) se guarda en el navegador con localStor
 - Fotos reales: dejarlas en `fotos-cliente/`.
 - Reseñas: son 5 reseñas reales copiadas a mano, no se actualizan solas. En la versión final se pueden conectar con un widget (Trustindex, que ya usan hoy) o con la API de Google Places.
 - Año de inicio: la demo dice 2004. La web actual dice 2005; confirmar con el cliente.
+- **Segundo punto de retiro en Saavedra:** Roque Pérez 4854, CABA, de lunes a viernes de 11 a 17. Figura en las preguntas frecuentes (`/preguntas-frecuentes/`) y en el artículo `/imprimir-fotos-digitales-cerca/` de la web actual, pero no en el inicio ni en el pie. Se sacó de la demo, que solo muestra Bolívar 238. Consultar con la dueña si se incluye. Para volver a sumarlo, agregar la opción en `SHIPPING` (`assets/js/app.js`): el carrito, Envíos, Ayuda y Contacto la toman de ahí, aunque los textos fijos que hoy nombran solo el Centro hay que ajustarlos a mano.
 
 ## Para la versión final (si se avanza)
 - **SEO: una página por medida.** Cada medida con su propia URL (`/revelado-10x15/`, `/fotos-polaroid/`, `/ampliacion-40x50/`), con título, H1, descripción, precio, usos, resolución mínima y preguntas frecuentes propios. Abajo va el mismo configurador, con esa medida ya elegida. La demo usa `revelar.html?t=`, que no posiciona.

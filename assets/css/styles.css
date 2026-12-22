@@ -1335,3 +1335,15 @@ h2 .i-pin { width: 1em; height: 1em; vertical-align: -0.12em; }
   .main-nav a { padding: .5rem .6rem; }
   .header-actions .hide-sm { display: none; }
 }
+
+/* Con un solo punto de retiro, la tarjeta ocupa todo el ancho. */
+@media (min-width: 768px) {
+  .env-places:has(> :only-child), .ct-places:has(> :only-child) { grid-template-columns: 1fr; }
+  .env-place:only-child { grid-template-columns: auto 1fr auto; align-items: center; column-gap: 24px; padding: 32px; }
+  .env-place:only-child > * { margin: 0; }
+  .env-place:only-child .tile-icon { grid-row: span 3; width: 64px; height: 64px; font-size: 1.9rem; }
+  .env-place:only-child .btn { grid-column: 3; grid-row: 1 / span 3; }
+  .ct-place:only-child { grid-template-columns: 1.6fr 1fr; }
+  .ct-place:only-child .ct-map { aspect-ratio: auto; min-height: 340px; }
+  .ct-place:only-child .ct-place-body { align-content: center; padding: 36px; }
+}
