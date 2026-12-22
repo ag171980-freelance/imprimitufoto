@@ -24,12 +24,15 @@ const TIERS = [
 const MIN_ORDER = 7500;
 
 const SHIPPING = [
-  { id: 'retiro-centro',   name: 'Retiro en el local del Centro', detail: 'Bolívar 238, CABA. Lunes a viernes.', price: 0, pickup: true, icon: 'storefront' },
-  { id: 'retiro-saavedra', name: 'Retiro en Saavedra',            detail: 'Punto de retiro en Saavedra, CABA.',  price: 0, pickup: true, icon: 'map-pin' },
-  { id: 'caba',  name: 'Envío a domicilio en CABA', detail: 'Moto, OCA o Mercado Envíos.',          price: 6999,  icon: 'moped' },
-  { id: 'gba',   name: 'Envío a GBA',               detail: 'Primer cordón.',                        price: 8999,  icon: 'truck' },
-  { id: 'gba2',  name: 'Envío a 2do cordón GBA',    detail: 'Segundo cordón.',                       price: 12999, icon: 'truck' },
-  { id: 'pais',  name: 'Envío a todo el país',      detail: 'Andreani o HOP. Se confirma según tu código postal.', price: 14900, from: true, icon: 'package' },
+// Precios del inicio de la web actual (12/2026). Horarios y direcciones, de sus preguntas frecuentes.
+  { id: 'retiro-centro',   name: 'Retiro en el local del Centro', detail: 'Bolívar 238, CABA. Lunes a viernes de 10 a 16.', price: 0, pickup: true, icon: 'storefront',
+    place: 'Centro', address: 'Bolívar 238, CABA', hours: 'Lunes a viernes de 10 a 16', maps: 'https://maps.app.goo.gl/vxKLDPZxLKf8Ey1t6' },
+  { id: 'retiro-saavedra', name: 'Retiro en Saavedra',            detail: 'Roque Pérez 4854, CABA. Lunes a viernes de 11 a 17.', price: 0, pickup: true, icon: 'map-pin',
+    place: 'Saavedra', address: 'Roque Pérez 4854, CABA', hours: 'Lunes a viernes de 11 a 17', maps: 'https://www.google.com/maps/search/?api=1&query=Roque+P%C3%A9rez+4854%2C+CABA' },
+  { id: 'caba',  name: 'Envío a domicilio en CABA', detail: 'OCA o Mercado Envíos.',                 price: 6999,  icon: 'moped', zone: 'CABA', carrier: 'OCA o Mercado Envíos' },
+  { id: 'gba',   name: 'Envío a GBA',               detail: 'Primer cordón, por OCA o Mercado Envíos.', price: 8999, icon: 'truck', zone: 'GBA, primer cordón', carrier: 'OCA o Mercado Envíos' },
+  { id: 'gba2',  name: 'Envío a 2do cordón GBA',    detail: 'Segundo cordón, por OCA o Mercado Envíos.', price: 12999, icon: 'truck', zone: 'GBA, segundo cordón', carrier: 'OCA o Mercado Envíos' },
+  { id: 'pais',  name: 'Envío a todo el país',      detail: 'Andreani o HOP. Se confirma según tu código postal.', price: 14900, from: true, icon: 'package', zone: 'Resto del país', carrier: 'Andreani o HOP' },
 ];
 const URGENT_PRICE = 9000;
 
@@ -182,7 +185,7 @@ function renderHeader() {
   const inProducts = page === 'catalogo' || page === 'revelar' || page === 'producto';
   const nav = [
     ['index.html#precios', 'Precios', ''],
-    ['index.html#envios', 'Envíos', ''],
+    ['envios.html', 'Envíos', 'envios'],
     ['index.html#ayuda', 'Ayuda', ''],
   ];
   el.className = 'site-header';
@@ -306,7 +309,7 @@ function renderFooter() {
       </div>
       <div>
         <h3>Local</h3>
-        <p><a class="f-link" href="https://maps.app.goo.gl/vxKLDPZxLKf8Ey1t6" target="_blank" rel="noopener"><i class="i-pin" aria-hidden="true"></i><span>Bolívar 238, CABA (C1066AAF)</span></a><br>Lunes a viernes</p>
+        <p><a class="f-link" href="https://maps.app.goo.gl/vxKLDPZxLKf8Ey1t6" target="_blank" rel="noopener"><i class="i-pin" aria-hidden="true"></i><span>Bolívar 238, CABA (C1066AAF)</span></a><br>Lunes a viernes de 10 a 16<br><a href="envios.html#retiro">Retiro en Saavedra</a></p>
       </div>
       <div>
         <h3>Contacto</h3>
@@ -416,6 +419,38 @@ function seedDemo(kind) {
   if (kind === 'pago') store.set('customer', { nombre: 'Lucía', apellido: 'Ferreyra', dni: '34567812', telefono: '11 4785-2290', email: 'lucia.ferreyra@correo.com', pais: 'Argentina', region: 'Ciudad Autónoma de Buenos Aires', direccion: '', localidad: '', cp: '' });
 }
 
+/* ---------- Acordeones (preguntas frecuentes): abrir y cerrar con animación ---------- */
+function initAccordions() {
+  $$('.faq-list details').forEach((d) => {
+    const body = $('.faq-body', d) || $('p', d);
+    $('summary', d).addEventListener('click', (e) => {
+      if (prefersReduced()) return;
+      e.preventDefault();
+      if (d.dataset.anim) return;
+      const closing = d.open;
+      d.dataset.anim = '1';
+      if (!closing) d.open = true;
+      d.classList.toggle('is-closing', closing);
+      // Se anima la altura y también el padding inferior: si el padding no llega a 0,
+      // la respuesta queda con ese alto al final y "salta" al cerrarse el details.
+      const h = body.offsetHeight;
+      const pb = getComputedStyle(body).paddingBottom;
+      const shown = { height: h + 'px', paddingBottom: pb, opacity: 1 };
+      const hidden = { height: '0px', paddingBottom: '0px', opacity: 0 };
+      body.style.overflow = 'hidden';
+      const a = body.animate(closing ? [shown, hidden] : [hidden, shown],
+        { duration: closing ? 280 : 340, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' });
+      a.onfinish = () => {
+        if (closing) d.open = false;
+        a.cancel();
+        d.classList.remove('is-closing');
+        body.style.overflow = '';
+        delete d.dataset.anim;
+      };
+    });
+  });
+}
+
 /* ---------- Arranque ---------- */
 document.addEventListener('DOMContentLoaded', () => {
   const demo = new URLSearchParams(location.search).get('demo');
@@ -423,6 +458,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderHeader();
   renderFooter();
   initReveal();
+  initAccordions();
   const page = document.body.dataset.page;
   const init = window.PAGES && window.PAGES[page];
   if (init) init();

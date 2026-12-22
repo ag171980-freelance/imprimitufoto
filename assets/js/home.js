@@ -119,34 +119,4 @@ window.PAGES.home = function () {
       start();
     }));
   }
-
-  /* Preguntas frecuentes: abrir y cerrar con animación */
-  $$('.faq-list details').forEach((d) => {
-    const body = $('p', d);
-    $('summary', d).addEventListener('click', (e) => {
-      if (prefersReduced()) return;
-      e.preventDefault();
-      if (d.dataset.anim) return;
-      const closing = d.open;
-      d.dataset.anim = '1';
-      if (!closing) d.open = true;
-      d.classList.toggle('is-closing', closing);
-      // Se anima la altura y también el padding inferior: si el padding no llega a 0,
-      // la respuesta queda con ese alto al final y "salta" al cerrarse el details.
-      const h = body.offsetHeight;
-      const pb = getComputedStyle(body).paddingBottom;
-      const shown = { height: h + 'px', paddingBottom: pb, opacity: 1 };
-      const hidden = { height: '0px', paddingBottom: '0px', opacity: 0 };
-      body.style.overflow = 'hidden';
-      const a = body.animate(closing ? [shown, hidden] : [hidden, shown],
-        { duration: closing ? 280 : 340, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' });
-      a.onfinish = () => {
-        if (closing) d.open = false;
-        a.cancel();
-        d.classList.remove('is-closing');
-        body.style.overflow = '';
-        delete d.dataset.anim;
-      };
-    });
-  });
 };

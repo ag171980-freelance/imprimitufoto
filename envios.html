@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Envíos y retiro | Imprimí tus fotos</title>
+  <meta name="description" content="Envío de tus fotos a domicilio en CABA, GBA y todo el país, o retiro sin cargo en Bolívar 238 (Centro) y Roque Pérez 4854 (Saavedra).">
+  <script>(function(){var q=new URLSearchParams(location.search).get('theme'),s=null;try{s=JSON.parse(localStorage.getItem('itf_theme'))}catch(e){}document.documentElement.dataset.theme=q||s||'light'})()</script>
+  <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/icons/regular/style.css">
+  <link rel="stylesheet" href="assets/icons/fill/style.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="icon" href="assets/img/logo.png">
+</head>
+<body data-page="envios">
+  <header id="site-header"></header>
+
+  <main>
+    <!-- Encabezado -->
+    <section class="container env-hero">
+      <div class="env-hero-copy">
+        <nav class="crumbs" aria-label="Estás en">
+          <a href="index.html">Inicio</a><i class="ph ph-caret-right" aria-hidden="true"></i>
+          <span aria-current="page">Envíos y retiro</span>
+        </nav>
+        <h1>Tus fotos, en tu casa o a la vuelta</h1>
+        <p class="lead">Te las mandamos a CABA, GBA o cualquier punto del país. O las retirás sin cargo en el Centro o en Saavedra.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#domicilio"><i class="ph ph-truck" aria-hidden="true"></i>Costos de envío</a>
+          <a class="btn btn-ghost" href="#retiro"><i class="ph ph-storefront" aria-hidden="true"></i>Puntos de retiro</a>
+        </div>
+      </div>
+      <div class="env-hero-img">
+        <img src="assets/img/productos/gal/4_sobre-itf-2019-copia-scaled-scaled-e1742410176655.webp" alt="Sobre de Imprimí tus fotos con fotos reveladas" width="900" height="900">
+      </div>
+    </section>
+
+    <!-- Envío a domicilio -->
+    <section class="section env-ship" id="domicilio">
+      <div class="container env-ship-grid">
+        <div class="env-ship-main reveal">
+          <h2 class="h-section">Envío a domicilio</h2>
+          <p class="lead">El costo exacto se calcula al finalizar la compra, según tu dirección.</p>
+          <ul class="env-zones" id="env-zones"></ul>
+        </div>
+        <aside class="env-urgent reveal d1" aria-labelledby="urgent-title">
+          <i class="ph ph-lightning" aria-hidden="true"></i>
+          <div class="big">2 hs</div>
+          <h3 id="urgent-title">¿Lo necesitás hoy?</h3>
+          <p>Con el pedido urgente tus fotos están listas en dos horas, por <b id="env-urgent-price"></b> extra por todo el pedido.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Retiro -->
+    <section class="section env-pickup" id="retiro">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 class="h-section">Retiro sin cargo</h2>
+          <p class="lead">Elegís el punto de retiro al finalizar la compra. Los dos están en la Ciudad de Buenos Aires.</p>
+        </div>
+        <div class="env-places" id="env-places"></div>
+      </div>
+    </section>
+
+    <!-- Tiempos -->
+    <section class="section" id="tiempos">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 class="h-section">Cuándo está listo</h2>
+          <p class="lead">Es el tiempo de producción. Si elegís envío, se suma lo que tarde el correo.</p>
+        </div>
+        <ol class="env-times reveal d1">
+          <li><b>24 hs</b><span>Revelado de fotos hasta 20×30</span></li>
+          <li><b>2 hs</b><span>Pedido urgente, para todo el pedido</span></li>
+          <li><b>+72 hs</b><span>Las ampliaciones desde 30×45 suman 72 hs al pedido</span></li>
+          <li><b>72 hs</b><span>Foto montada en bastidor de madera</span></li>
+          <li><b>4 días</b><span>Super taza con tu foto</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Problemas -->
+    <section class="section env-help" id="devoluciones">
+      <div class="container faq">
+        <div class="faq-aside reveal">
+          <h2 class="h-section">Si algo llega mal</h2>
+          <p class="lead">Si tu pedido llega dañado, con un defecto o no es lo que pediste, lo solucionamos sin costo.</p>
+          <ol class="env-steps">
+            <li>Respondé el mail del pedido dentro de las 72 horas de recibirlo.</li>
+            <li>Sumá el número de pedido y fotos claras donde se vea el problema.</li>
+            <li>En 48 horas hábiles como máximo te respondemos. Si el error es nuestro, lo reimprimimos y te lo mandamos sin costo, o te devolvemos el dinero.</li>
+          </ol>
+        </div>
+        <div class="faq-list reveal d1">
+          <details><summary>El paquete llegó golpeado o abierto<i class="ph ph-plus" aria-hidden="true"></i></summary><p>Sacale una foto al paquete antes de abrirlo y avisanos enseguida con las imágenes. Así hacemos el reclamo al correo y te reponemos el producto lo antes posible.</p></details>
+          <details><summary>¿Puedo cancelar mi pedido?<i class="ph ph-plus" aria-hidden="true"></i></summary><p>Sí, con el reembolso total, siempre que todavía no haya empezado la impresión. Respondé el mail del pedido pidiendo la cancelación o escribinos por WhatsApp.</p></details>
+          <details><summary>¿Puedo devolverlo si me arrepiento?<i class="ph ph-plus" aria-hidden="true"></i></summary><p>No. Son productos personalizados, así que no se aceptan cambios ni devoluciones por arrepentimiento una vez que el pedido entró en producción.</p></details>
+          <details><summary>¿Qué no cubre la garantía?<i class="ph ph-plus" aria-hidden="true"></i></summary>
+            <div class="faq-body">
+              <p>Las fotos se procesan tal como las recibimos, así que no cubre:</p>
+              <ul>
+                <li>Errores de encuadre o recorte hechos al subir la foto.</li>
+                <li>Baja resolución o falta de nitidez de la foto original.</li>
+                <li>Diferencias de color con la pantalla de tu dispositivo: una pantalla sin calibrar puede mostrar colores distintos a los de la foto impresa.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <div class="container">
+        <div class="final-box reveal">
+          <div style="display:grid;gap:1rem">
+            <h2>¿Dudas con tu envío?</h2>
+            <p>Escribinos por WhatsApp o llamanos al 11 3221-8108.</p>
+          </div>
+          <a class="btn btn-dark" href="https://api.whatsapp.com/send?phone=5491133563406"><i class="i-wa" aria-hidden="true"></i>11 3356-3406</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/envios.js"></script>
+</body>
+</html>
