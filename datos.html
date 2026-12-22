@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tus datos | Imprimí tus fotos</title>
+  <script>(function(){var q=new URLSearchParams(location.search).get('theme'),s=null;try{s=JSON.parse(localStorage.getItem('itf_theme'))}catch(e){}document.documentElement.dataset.theme=q||s||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
+  <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/icons/regular/style.css">
+  <link rel="stylesheet" href="assets/icons/fill/style.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="icon" href="assets/img/logo.png">
+</head>
+<body data-page="datos">
+  <header id="site-header" data-variant="checkout"></header>
+
+  <main class="container">
+    <div class="checkout-top">
+      <ol class="steps" id="checkout-steps" aria-label="Pasos de la compra"></ol>
+      <h1 class="h-section">Tus datos</h1>
+    </div>
+
+    <div class="co-grid">
+      <form id="buyer" novalidate>
+        <p class="muted" id="login-hint" style="margin-bottom:24px">¿Ya tenés cuenta? <a href="ingresar.html?volver=datos.html" style="font-weight:700;color:var(--text)">Ingresá</a> y completamos tus datos.</p>
+
+        <section class="co-section" aria-labelledby="h-person">
+          <h2 id="h-person"><i class="ph ph-user" aria-hidden="true"></i>Quién hace el pedido</h2>
+          <div class="form-grid two">
+            <div class="field">
+              <label for="nombre">Nombre</label>
+              <input class="input" id="nombre" name="nombre" autocomplete="given-name" required>
+              <span class="field-error" hidden></span>
+            </div>
+            <div class="field">
+              <label for="apellido">Apellido</label>
+              <input class="input" id="apellido" name="apellido" autocomplete="family-name" required>
+              <span class="field-error" hidden></span>
+            </div>
+            <div class="field">
+              <label for="dni">DNI</label>
+              <input class="input" id="dni" name="dni" inputmode="numeric" autocomplete="off" required aria-describedby="dni-help">
+              <span class="field-help" id="dni-help">Sin puntos. Lo pedimos para entregar o retirar el pedido.</span>
+              <span class="field-error" hidden></span>
+            </div>
+            <div class="field">
+              <label for="telefono">Teléfono</label>
+              <input class="input" id="telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="11 2345-6789" required aria-describedby="tel-help">
+              <span class="field-help" id="tel-help">Te avisamos por WhatsApp cuando esté listo.</span>
+              <span class="field-error" hidden></span>
+            </div>
+            <div class="field span-2">
+              <label for="email">Correo electrónico <span class="opt">(opcional)</span></label>
+              <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="nombre@correo.com">
+              <span class="field-error" hidden></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="co-section" aria-labelledby="h-address">
+          <h2 id="h-address"><i class="i-pin" aria-hidden="true"></i>Dirección</h2>
+          <p class="muted" id="address-note"></p>
+          <div class="form-grid two">
+            <div class="field">
+              <label for="pais">País <span class="opt">(opcional)</span></label>
+              <select class="select" id="pais" name="pais" autocomplete="country-name">
+                <option>Argentina</option><option>Uruguay</option><option>Chile</option><option>Paraguay</option><option>Otro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="region">Provincia o región <span class="opt">(opcional)</span></label>
+              <select class="select" id="region" name="region" autocomplete="address-level1">
+                <option value="">Elegí una opción</option>
+                <option>Ciudad Autónoma de Buenos Aires</option><option>Buenos Aires</option><option>Catamarca</option><option>Chaco</option><option>Chubut</option><option>Córdoba</option><option>Corrientes</option><option>Entre Ríos</option><option>Formosa</option><option>Jujuy</option><option>La Pampa</option><option>La Rioja</option><option>Mendoza</option><option>Misiones</option><option>Neuquén</option><option>Río Negro</option><option>Salta</option><option>San Juan</option><option>San Luis</option><option>Santa Cruz</option><option>Santa Fe</option><option>Santiago del Estero</option><option>Tierra del Fuego</option><option>Tucumán</option>
+              </select>
+            </div>
+            <div class="field span-2">
+              <label for="direccion">Dirección <span class="opt">(opcional)</span></label>
+              <input class="input" id="direccion" name="direccion" autocomplete="street-address" placeholder="Calle, número, piso y depto">
+            </div>
+            <div class="field">
+              <label for="localidad">Localidad <span class="opt">(opcional)</span></label>
+              <input class="input" id="localidad" name="localidad" autocomplete="address-level2">
+            </div>
+            <div class="field">
+              <label for="cp">Código postal <span class="opt">(opcional)</span></label>
+              <input class="input" id="cp" name="cp" autocomplete="postal-code" inputmode="numeric">
+            </div>
+          </div>
+        </section>
+
+        <div class="co-section" style="grid-auto-flow:column;justify-content:space-between;align-items:center">
+          <a class="link-btn" href="carrito.html"><i class="ph ph-arrow-left" aria-hidden="true"></i> Volver al carrito</a>
+          <button class="btn btn-primary" type="submit">Continuar al pago</button>
+        </div>
+      </form>
+
+      <aside class="co-side">
+        <div class="summary" id="side-summary"></div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/checkout.js"></script>
+</body>
+</html>

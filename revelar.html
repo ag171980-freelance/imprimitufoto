@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Revelado digital | Imprimí tus fotos</title>
+  <meta name="description" content="Subí tus fotos, elegí tamaño, papel y borde, y mirá el precio final con el descuento por cantidad.">
+  <script>(function(){var q=new URLSearchParams(location.search).get('theme'),s=null;try{s=JSON.parse(localStorage.getItem('itf_theme'))}catch(e){}document.documentElement.dataset.theme=q||s||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
+  <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/icons/regular/style.css">
+  <link rel="stylesheet" href="assets/icons/fill/style.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="icon" href="assets/img/logo.png">
+</head>
+<body data-page="revelar">
+  <header id="site-header"></header>
+
+  <main class="container">
+    <nav class="crumbs" aria-label="Estás en">
+      <a href="index.html">Inicio</a><i class="ph ph-caret-right" aria-hidden="true"></i>
+      <a href="index.html#precios">Revelado digital</a><i class="ph ph-caret-right" aria-hidden="true"></i>
+      <span id="crumb-size" aria-current="page">10×15</span>
+    </nav>
+
+    <div class="product-head">
+      <div>
+        <h1 id="p-title">Revelado 10×15</h1>
+        <div class="product-badges" id="p-badges"></div>
+      </div>
+      <div class="product-price">
+        <div class="price" id="p-price">$ 999 <small>por copia</small></div>
+        <div class="price-from" id="p-from"></div>
+      </div>
+    </div>
+
+    <div class="studio">
+      <!-- Fotos -->
+      <section class="panel" aria-labelledby="photos-title">
+        <div class="panel-title">
+          <h2 id="photos-title" style="font-size:1.15rem">Tus fotos</h2>
+          <span class="muted" id="photo-count" style="font-weight:600;font-size:.95rem"></span>
+        </div>
+
+        <label class="dropzone" id="dropzone" for="file-input">
+          <span class="dz-icon"><i class="ph ph-upload-simple" aria-hidden="true"></i></span>
+          <h2>Arrastrá tus fotos o tocá para elegirlas</h2>
+          <p>JPG, PNG o HEIC, desde el celular o la compu. En esta demo las fotos no salen de tu dispositivo.</p>
+          <span class="dz-actions">
+            <span class="btn btn-primary btn-sm">Elegir fotos</span>
+            <button class="link-btn" type="button" id="use-samples">Usar fotos de ejemplo</button>
+          </span>
+        </label>
+        <input id="file-input" type="file" accept="image/*" multiple class="sr-only">
+
+        <div class="photo-grid" id="photo-grid"></div>
+
+        <div class="bulk-row" id="bulk-row" hidden>
+          <span class="muted" style="font-size:.95rem">La vista previa muestra cómo queda el corte en el tamaño elegido.</span>
+          <button class="link-btn" type="button" id="clear-photos">Quitar todas</button>
+        </div>
+      </section>
+
+      <!-- Configuración -->
+      <aside class="config">
+        <form class="panel" id="config" novalidate>
+          <div class="cfg-block">
+            <div class="cfg-label">Tamaño <span id="cfg-size-label">10 × 15 cm</span></div>
+            <div class="size-chips" id="size-chips"></div>
+          </div>
+
+          <div class="cfg-block">
+            <div class="cfg-label">Papel</div>
+            <div class="seg">
+              <label><input type="radio" name="paper" value="brillo" checked><strong>Brillo</strong><span>Colores intensos</span></label>
+              <label><input type="radio" name="paper" value="mate"><strong>Mate</strong><span>Sin reflejos ni huellas</span></label>
+            </div>
+          </div>
+
+          <div class="cfg-block" id="border-block">
+            <div class="cfg-label">Borde</div>
+            <div class="seg">
+              <label><input type="radio" name="border" value="sin" checked><strong>Sin borde</strong><span>La foto ocupa todo el papel</span></label>
+              <label><input type="radio" name="border" value="con"><strong>Con borde</strong><span>Margen blanco alrededor</span></label>
+            </div>
+          </div>
+
+          <div class="disc-info" id="ladder-block">
+            <div class="disc-head">
+              <i class="ph-fill ph-tag" aria-hidden="true"></i>
+              <div><strong>Descuento automático</strong><span id="disc-sub">Se aplica solo según cuántas copias pidas.</span></div>
+            </div>
+            <div class="disc-track" id="ladder" aria-hidden="true"></div>
+            <p class="ladder-note" id="ladder-note"></p>
+          </div>
+
+          <div class="buy-sum" id="buy-sum" aria-live="polite"></div>
+
+          <div class="config-actions">
+            <button class="btn btn-primary btn-block" type="submit" id="add-btn"><i class="ph ph-shopping-bag" aria-hidden="true"></i><span>Agregar al carrito</span></button>
+            <a class="btn btn-ghost btn-block" href="carrito.html" id="go-cart" hidden>Ir al carrito</a>
+          </div>
+        </form>
+      </aside>
+    </div>
+
+    <!-- Detalle del producto -->
+    <section class="spec" aria-labelledby="spec-title">
+      <div style="display:grid;gap:1rem;align-content:start">
+        <h2 class="h-section" id="spec-title" style="font-size:clamp(1.6rem,2.6vw,2.2rem)">Detalle del producto</h2>
+        <p class="lead" style="font-size:1.05rem">Revelado químico en laboratorio Kodak. Ajustamos luz, color y encuadre de cada foto antes de imprimirla.</p>
+        <div class="other-sizes" id="other-sizes"></div>
+      </div>
+      <dl id="spec-list"></dl>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/revelar.js"></script>
+</body>
+</html>

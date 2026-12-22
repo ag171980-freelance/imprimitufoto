@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pago | Imprimí tus fotos</title>
+  <script>(function(){var q=new URLSearchParams(location.search).get('theme'),s=null;try{s=JSON.parse(localStorage.getItem('itf_theme'))}catch(e){}document.documentElement.dataset.theme=q||s||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
+  <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/icons/regular/style.css">
+  <link rel="stylesheet" href="assets/icons/fill/style.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="icon" href="assets/img/logo.png">
+</head>
+<body data-page="pago">
+  <header id="site-header" data-variant="checkout"></header>
+
+  <main class="container" id="pay-root">
+    <div class="checkout-top">
+      <ol class="steps" id="checkout-steps" aria-label="Pasos de la compra"></ol>
+      <h1 class="h-section">Forma de pago</h1>
+    </div>
+
+    <div class="co-grid">
+      <form id="pay-form" novalidate>
+        <section class="co-section" aria-labelledby="h-pay">
+          <h2 id="h-pay" class="sr-only">Elegí cómo pagar</h2>
+          <fieldset class="opt-group" style="border:0;padding:0;margin:0" id="pay-options">
+            <legend class="sr-only">Forma de pago</legend>
+          </fieldset>
+          <span class="field-error" id="pay-error" hidden></span>
+        </section>
+
+        <section class="co-section" aria-labelledby="h-recap">
+          <h2 id="h-recap"><i class="ph ph-list-checks" aria-hidden="true"></i>Revisá tu pedido</h2>
+          <div class="form-grid two" id="recap"></div>
+        </section>
+
+        <div class="co-section" style="grid-auto-flow:column;justify-content:space-between;align-items:center">
+          <a class="link-btn" href="datos.html"><i class="ph ph-arrow-left" aria-hidden="true"></i> Volver a tus datos</a>
+          <button class="btn btn-primary" type="submit" id="confirm-btn">Confirmar pedido</button>
+        </div>
+      </form>
+
+      <aside class="co-side">
+        <div class="summary" id="side-summary"></div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/checkout.js"></script>
+</body>
+</html>

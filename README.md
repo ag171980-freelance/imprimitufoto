@@ -1,0 +1,40 @@
+# Imprimí tus fotos: demo de rediseño
+
+Demo estática (HTML, CSS y JS, sin backend) para mostrarle al cliente cómo quedaría la web.
+Todo el estado (carrito, sesión, datos) se guarda en el navegador con localStorage.
+
+## Cómo abrirla
+- Doble clic en `index.html`, o con XAMPP: http://localhost/webs/imprimitusfotos/
+
+## Vistas
+| Archivo | Qué muestra |
+|---|---|
+| index.html | Inicio: tamaños más pedidos, comparador a escala, descuentos, envíos, reseñas, FAQ |
+| revelar.html | Subir fotos, elegir tamaño, papel y borde, precio con descuento (`?t=15x21`) |
+| carrito.html | Detalle de productos, compra mínima, cupón, envíos y total |
+| datos.html | Datos del comprador |
+| pago.html | Transferencia, efectivo al retirar o Mercado Pago, y confirmación |
+| ingresar.html / registro.html | Inicio de sesión y registro (simulados) |
+
+## Atajos para presentar
+- `carrito.html?demo=pedido`: carrito cargado que supera el mínimo y tiene descuento.
+- `carrito.html?demo=minimo`: pedido de $ 1.300, muestra el aviso de compra mínima.
+- `pago.html?demo=pago`: salta directo al pago con datos cargados.
+- `?theme=dark` o `?theme=light` en cualquier página fuerza el modo.
+- Cupones de prueba: `BIENVENIDA10`, `VERANO15`.
+
+## Pendiente de definir con el cliente
+- Comisión de Mercado Pago: hoy es 6% de ejemplo (`MP_FEE_PCT` en `assets/js/app.js`).
+- Qué tamaños tienen descuento por cantidad: se aplicó de 9×13 a 15×21, como muestra la web actual.
+- Datos bancarios reales para transferencia.
+- Fotos reales: dejarlas en `fotos-cliente/`.
+- Reseñas: son 5 reseñas reales copiadas a mano, no se actualizan solas. En la versión final se pueden conectar con un widget (Trustindex, que ya usan hoy) o con la API de Google Places.
+- Año de inicio: la demo dice 2004. La web actual dice 2005; confirmar con el cliente.
+
+## Para la versión final (si se avanza)
+- **SEO: una página por medida.** Cada medida con su propia URL (`/revelado-10x15/`, `/fotos-polaroid/`, `/ampliacion-40x50/`), con título, H1, descripción, precio, usos, resolución mínima y preguntas frecuentes propios. Abajo va el mismo configurador, con esa medida ya elegida. La demo usa `revelar.html?t=`, que no posiciona.
+  - Priorizar 10×15, polaroid y las ampliaciones (30×45, 40×50). Las medidas sin contenido propio suficiente se pueden agrupar.
+  - Confirmar con datos de búsqueda reales (Search Console o el planificador de palabras clave) antes de definir cuántas páginas.
+  - En WooCommerce, cada medida puede ser un producto con su propia página.
+
+Precios, envíos y reseñas tomados de imprimitusfotos.com (12/2026).

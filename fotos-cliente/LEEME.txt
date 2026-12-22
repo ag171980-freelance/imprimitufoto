@@ -1,0 +1,14 @@
+Carpeta para las fotos reales de Imprimí tus fotos.
+
+Dejá acá las imágenes tal cual las tengas (JPG o PNG, sin achicar).
+Después las optimizo y las ubico en la demo.
+
+Las que más suman, en orden:
+1. Copias impresas reales (sobre una mesa, en la mano, en un sobre del local).
+2. El local de Bolívar 238 (frente, mostrador, gente retirando).
+3. El laboratorio o la máquina de revelado.
+4. Álbumes y portarretratos.
+5. Fotos lindas de clientes o propias para mostrar dentro de las copias
+   (viajes, familia, mascotas). Solo si tienen permiso para usarlas.
+
+Si les ponés un nombre que diga qué son (ej: "local-frente.jpg"), mejor.

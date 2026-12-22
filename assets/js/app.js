@@ -1,0 +1,361 @@
+/* Imprimí tus fotos - demo estática de rediseño.
+   Todo el estado vive en localStorage: no hay backend. */
+
+/* ---------- Datos (precios tomados de imprimitusfotos.com, 12/2026) ---------- */
+const SIZES = [
+  { id: '9x13',   name: '9×13',          w: 9,  h: 13, price: 899,   disc: true,  time: '24 hs' },
+  { id: '9x13p',  name: '9×13 Polaroid', w: 9,  h: 13, price: 999,   disc: true,  time: '24 hs', polaroid: true },
+  { id: '10x15',  name: '10×15',         w: 10, h: 15, price: 999,   disc: true,  time: '24 hs', popular: true },
+  { id: '13x18',  name: '13×18',         w: 13, h: 18, price: 1300,  disc: true,  time: '24 hs' },
+  { id: '15x21',  name: '15×21',         w: 15, h: 21, price: 2200,  disc: true,  time: '24 hs' },
+  { id: '20x25',  name: '20×25',         w: 20, h: 25, price: 3450,  disc: false, time: '24 hs' },
+  { id: '20x30',  name: '20×30',         w: 20, h: 30, price: 3500,  disc: false, time: '24 hs' },
+  { id: '30x45',  name: '30×45',         w: 30, h: 45, price: 14500, disc: false, time: '72 hs' },
+  { id: '40x50',  name: '40×50',         w: 40, h: 50, price: 18900, disc: false, time: '72 hs' },
+];
+
+// Descuento por cantidad, para fotos del mismo tamaño.
+const TIERS = [
+  { min: 50,  pct: 10 },
+  { min: 100, pct: 15 },
+  { min: 200, pct: 20 },
+];
+
+const MIN_ORDER = 7500;
+
+const SHIPPING = [
+  { id: 'retiro-centro',   name: 'Retiro en el local del Centro', detail: 'Bolívar 238, CABA. Lunes a viernes.', price: 0, pickup: true, icon: 'storefront' },
+  { id: 'retiro-saavedra', name: 'Retiro en Saavedra',            detail: 'Punto de retiro en Saavedra, CABA.',  price: 0, pickup: true, icon: 'map-pin' },
+  { id: 'caba',  name: 'Envío a domicilio en CABA', detail: 'Moto, OCA o Mercado Envíos.',          price: 6999,  icon: 'moped' },
+  { id: 'gba',   name: 'Envío a GBA',               detail: 'Primer cordón.',                        price: 8999,  icon: 'truck' },
+  { id: 'gba2',  name: 'Envío a 2do cordón GBA',    detail: 'Segundo cordón.',                       price: 12999, icon: 'truck' },
+  { id: 'pais',  name: 'Envío a todo el país',      detail: 'Andreani o HOP. Se confirma según tu código postal.', price: 14900, from: true, icon: 'package' },
+];
+const URGENT_PRICE = 9000;
+
+// Cupones de ejemplo para la demo.
+const COUPONS = {
+  BIENVENIDA10: { pct: 10, label: '10% de bienvenida' },
+  VERANO15:     { pct: 15, label: '15% de verano' },
+};
+
+// VALOR DE EJEMPLO. La comisión real de Mercado Pago depende del plazo de
+// acreditación elegido y de las cuotas; definirla con el cliente.
+const MP_FEE_PCT = 6;
+
+const PAPERS  = { brillo: 'Brillo', mate: 'Mate' };
+const BORDERS = { sin: 'Sin borde', con: 'Con borde blanco' };
+
+const SAMPLE_PHOTOS = [1011, 1015, 1025, 1027, 1035, 1062, 64, 237]
+  .map((id) => `https://picsum.photos/id/${id}/480/640`);
+
+/* ---------- Utilidades ---------- */
+const $  = (sel, el = document) => el.querySelector(sel);
+const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
+const fmt = (n) => '$\u00a0' + Math.round(n).toLocaleString('es-AR');
+const sizeById = (id) => SIZES.find((s) => s.id === id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const prefersReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function tierFor(qty) {
+  let t = null;
+  for (const tier of TIERS) if (qty >= tier.min) t = tier;
+  return t;
+}
+function nextTier(qty) {
+  return TIERS.find((t) => qty < t.min) || null;
+}
+
+/* ---------- Estado ---------- */
+const store = {
+  get(key, fallback) {
+    try { return JSON.parse(localStorage.getItem('itf_' + key)) ?? fallback; } catch { return fallback; }
+  },
+  set(key, val) {
+    try { localStorage.setItem('itf_' + key, JSON.stringify(val)); return true; }
+    catch { toast('No hay más espacio para guardar fotos en esta demo. Probá con menos fotos.', 'error'); return false; }
+  },
+  del(key) { localStorage.removeItem('itf_' + key); },
+};
+
+const emptyCart = () => ({ items: [], coupon: null, shipping: null, urgent: false });
+const getCart = () => ({ ...emptyCart(), ...store.get('cart', {}) });
+const saveCart = (c) => { const ok = store.set('cart', c); updateCartBadge(); return ok; };
+const itemQty = (it) => it.photos.reduce((a, p) => a + p.qty, 0);
+const cartQty = (c = getCart()) => c.items.reduce((a, it) => a + itemQty(it), 0);
+
+/* Calcula todo el pedido. Devuelve líneas y totales. */
+function priceOrder(cart, payment = null) {
+  const qtyBySize = {};
+  cart.items.forEach((it) => { qtyBySize[it.size] = (qtyBySize[it.size] || 0) + itemQty(it); });
+
+  const lines = cart.items.map((it) => {
+    const s = sizeById(it.size);
+    const qty = itemQty(it);
+    const tier = s.disc ? tierFor(qtyBySize[it.size]) : null;
+    const gross = qty * s.price;
+    const disc = tier ? Math.round(gross * tier.pct / 100) : 0;
+    return { item: it, size: s, qty, tier, gross, disc, total: gross - disc, sizeQty: qtyBySize[it.size] };
+  });
+
+  const gross = lines.reduce((a, l) => a + l.gross, 0);
+  const qtyDisc = lines.reduce((a, l) => a + l.disc, 0);
+  const afterQty = gross - qtyDisc;
+  const coupon = cart.coupon && COUPONS[cart.coupon] ? { code: cart.coupon, ...COUPONS[cart.coupon] } : null;
+  const couponAmt = coupon ? Math.round(afterQty * coupon.pct / 100) : 0;
+  const products = afterQty - couponAmt;
+  const minAdj = lines.length && products < MIN_ORDER ? MIN_ORDER - products : 0;
+  const ship = SHIPPING.find((s) => s.id === cart.shipping) || null;
+  const shipping = ship ? ship.price : 0;
+  const urgent = cart.urgent ? URGENT_PRICE : 0;
+  const base = products + minAdj + shipping + urgent;
+  const mpFee = payment === 'mp' ? Math.round(base * MP_FEE_PCT / 100) : 0;
+
+  return { lines, qtyBySize, gross, qtyDisc, coupon, couponAmt, products, minAdj, ship, shipping, urgent, mpFee, total: base + mpFee };
+}
+
+/* ---------- Tema claro / oscuro ---------- */
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  const btn = $('#theme-toggle');
+  if (btn) {
+    btn.innerHTML = `<i class="ph ph-${t === 'dark' ? 'sun' : 'moon'}" aria-hidden="true"></i>`;
+    btn.setAttribute('aria-label', t === 'dark' ? 'Usar modo claro' : 'Usar modo oscuro');
+  }
+}
+function toggleTheme() {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  store.set('theme', t);
+  applyTheme(t);
+}
+
+/* ---------- Header y footer compartidos ---------- */
+function renderHeader() {
+  const el = $('#site-header');
+  if (!el) return;
+  const user = store.get('user', null);
+  const page = document.body.dataset.page;
+  const minimal = el.dataset.variant === 'checkout';
+  const nav = [
+    ['revelar.html', 'Revelado', 'revelar'],
+    ['index.html#precios', 'Precios', ''],
+    ['index.html#envios', 'Envíos', ''],
+    ['index.html#ayuda', 'Ayuda', ''],
+  ];
+  el.className = 'site-header';
+  el.innerHTML = `
+    <div class="container header-row">
+      <a class="brand" href="index.html" aria-label="Imprimí tus fotos, inicio">
+        <span class="brand-mark"><img src="assets/img/logo.png" alt="" width="40" height="40"></span>
+        <span class="brand-name">Imprimí tus fotos</span>
+      </a>
+      ${minimal ? `
+        <div class="header-secure"><i class="ph ph-lock-simple" aria-hidden="true"></i> Compra segura</div>
+        <div class="header-actions">
+          <button class="icon-btn" id="theme-toggle" type="button"></button>
+        </div>` : `
+      <nav class="main-nav" aria-label="Principal">
+        ${nav.map(([href, label, id]) => `<a href="${href}" ${id && id === page ? 'aria-current="page"' : ''}>${label}</a>`).join('')}
+      </nav>
+      <div class="header-actions">
+        <button class="icon-btn" id="theme-toggle" type="button"></button>
+        ${user
+          ? `<div class="user-menu">
+               <button class="icon-btn user-btn" type="button" aria-expanded="false" aria-haspopup="true"><i class="ph ph-user-circle" aria-hidden="true"></i><span class="hide-sm">Hola, ${esc(user.nombre || 'cliente')}</span></button>
+               <div class="user-pop" hidden>
+                 <a href="carrito.html">Mi pedido</a>
+                 <button type="button" data-logout>Cerrar sesión</button>
+               </div>
+             </div>`
+          : `<a class="icon-btn" href="ingresar.html" aria-label="Ingresar a mi cuenta"><i class="ph ph-user" aria-hidden="true"></i><span class="hide-sm">Ingresar</span></a>`}
+        <a class="icon-btn cart-btn" href="carrito.html" aria-label="Carrito">
+          <i class="ph ph-shopping-bag" aria-hidden="true"></i><span class="cart-count" data-cart-count>0</span>
+        </a>
+        <a class="btn btn-primary btn-sm hide-md" href="revelar.html">Subir fotos</a>
+        <button class="icon-btn nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false"><i class="ph ph-list" aria-hidden="true"></i></button>
+      </div>`}
+    </div>
+    ${minimal ? '' : `
+    <div class="mobile-nav" hidden>
+      <div class="container">
+        ${nav.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}
+        <a class="btn btn-primary" href="revelar.html">Subir fotos</a>
+      </div>
+    </div>`}`;
+
+  applyTheme(document.documentElement.dataset.theme);
+  $('#theme-toggle').addEventListener('click', toggleTheme);
+
+  const tog = $('.nav-toggle', el);
+  if (tog) tog.addEventListener('click', () => {
+    const mn = $('.mobile-nav', el);
+    const open = mn.hidden;
+    mn.hidden = !open;
+    tog.setAttribute('aria-expanded', String(open));
+    tog.innerHTML = `<i class="ph ph-${open ? 'x' : 'list'}" aria-hidden="true"></i>`;
+  });
+  $$('.mobile-nav a', el).forEach((a) => a.addEventListener('click', () => { $('.mobile-nav', el).hidden = true; }));
+
+  const ub = $('.user-btn', el);
+  if (ub) {
+    ub.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const pop = $('.user-pop', el);
+      pop.hidden = !pop.hidden;
+      ub.setAttribute('aria-expanded', String(!pop.hidden));
+    });
+    document.addEventListener('click', () => { const p = $('.user-pop', el); if (p) p.hidden = true; });
+    $('[data-logout]', el).addEventListener('click', () => {
+      store.del('user');
+      toast('Cerraste sesión.', 'info');
+      renderHeader();
+    });
+  }
+  updateCartBadge();
+}
+
+function updateCartBadge(bump = false) {
+  const n = cartQty();
+  $$('[data-cart-count]').forEach((b) => {
+    b.textContent = n > 99 ? '99+' : n;
+    b.hidden = n === 0;
+    if (bump && !prefersReduced()) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+  });
+}
+
+function renderFooter() {
+  const el = $('#site-footer');
+  if (!el) return;
+  el.className = 'site-footer';
+  el.innerHTML = `
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html">
+          <span class="brand-mark"><img src="assets/img/logo.png" alt="" width="40" height="40"></span>
+          <span class="brand-name">Imprimí tus fotos</span>
+        </a>
+        <p>Revelado digital Kodak desde 2004. Envíos a todo el país.</p>
+      </div>
+      <div>
+        <h3>Local</h3>
+        <p><a class="f-link" href="https://maps.app.goo.gl/vxKLDPZxLKf8Ey1t6" target="_blank" rel="noopener"><i class="i-pin" aria-hidden="true"></i><span>Bolívar 238, CABA (C1066AAF)</span></a><br>Lunes a viernes</p>
+      </div>
+      <div>
+        <h3>Contacto</h3>
+        <p><a class="f-link" href="https://api.whatsapp.com/send?phone=5491133563406" aria-label="WhatsApp 11 3356-3406"><i class="i-wa" aria-hidden="true"></i><span>11 3356-3406</span></a><br>
+        <a class="f-link" href="tel:+541132218108" aria-label="Teléfono 11 3221-8108"><i class="i-tel" aria-hidden="true"></i><span>11 3221-8108</span></a><br>
+        <a class="f-link" href="https://www.instagram.com/imprimitusfotos/" target="_blank" rel="noopener"><i class="i-ig" aria-hidden="true"></i><span>@imprimitusfotos</span></a></p>
+      </div>
+      <div>
+        <h3>Comprar</h3>
+        <p><a href="revelar.html">Revelado digital</a><br><a href="index.html#precios">Tamaños y precios</a><br><a href="index.html#ayuda">Preguntas frecuentes</a></p>
+      </div>
+    </div>
+    <div class="container footer-base">
+      <span>© 2004-2026 Imprimí tus fotos</span>
+      <span>Demo de rediseño. No es un sitio operativo.</span>
+    </div>`;
+}
+
+/* ---------- Toast ---------- */
+function toast(msg, type = 'ok') {
+  let wrap = $('.toast-wrap');
+  if (!wrap) { wrap = document.createElement('div'); wrap.className = 'toast-wrap'; wrap.setAttribute('role', 'status'); document.body.append(wrap); }
+  const t = document.createElement('div');
+  t.className = 'toast toast-' + type;
+  t.innerHTML = `<i class="ph-fill ph-${type === 'error' ? 'warning-circle' : type === 'info' ? 'info' : 'check-circle'}" aria-hidden="true"></i><span>${esc(msg)}</span>`;
+  wrap.append(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, 3200);
+}
+
+/* ---------- Aparición al hacer scroll ---------- */
+function initReveal() {
+  const els = $$('.reveal');
+  if (prefersReduced() || new URLSearchParams(location.search).has('shot') || !('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('in')); return; }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+  els.forEach((e) => io.observe(e));
+}
+
+/* ---------- Validación de formularios ---------- */
+function setFieldError(input, msg) {
+  const field = input.closest('.field');
+  const err = field && $('.field-error', field);
+  input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  if (err) { err.textContent = msg || ''; err.hidden = !msg; }
+}
+function validateForm(form, rules) {
+  let firstBad = null;
+  for (const [name, check] of Object.entries(rules)) {
+    const input = form.elements[name];
+    if (!input) continue;
+    const msg = check(input.value.trim(), input);
+    setFieldError(input, msg);
+    if (msg && !firstBad) firstBad = input;
+  }
+  if (firstBad) firstBad.focus();
+  return !firstBad;
+}
+const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+
+/* ---------- Pasos del checkout ---------- */
+function renderSteps(active) {
+  const el = $('#checkout-steps');
+  if (!el) return;
+  const steps = [['carrito.html', 'Carrito'], ['datos.html', 'Tus datos'], ['pago.html', 'Pago']];
+  el.innerHTML = steps.map(([href, label], i) => {
+    const state = i < active ? 'done' : i === active ? 'current' : 'todo';
+    const inner = `<span class="step-dot">${state === 'done' ? '<i class="ph ph-check" aria-hidden="true"></i>' : i + 1}</span><span class="step-label">${label}</span>`;
+    return state === 'done'
+      ? `<li class="step done"><a href="${href}">${inner}</a></li>`
+      : `<li class="step ${state}" ${state === 'current' ? 'aria-current="step"' : ''}>${inner}</li>`;
+  }).join('<li class="step-line" aria-hidden="true"></li>');
+}
+
+/* Resumen de totales reutilizable (carrito, datos, pago). */
+function totalsHTML(o, { showMinNote = true } = {}) {
+  const row = (label, val, cls = '') => `<div class="sum-row ${cls}"><dt>${label}</dt><dd>${val}</dd></div>`;
+  return `
+    <dl class="sum-list">
+      ${row('Productos', fmt(o.gross))}
+      ${o.qtyDisc ? row('Descuento por cantidad', '- ' + fmt(o.qtyDisc), 'is-saving') : ''}
+      ${o.coupon ? row(`Cupón ${esc(o.coupon.code)}`, '- ' + fmt(o.couponAmt), 'is-saving') : ''}
+      ${o.minAdj ? row('Ajuste a compra mínima', fmt(o.minAdj), 'is-adjust') : ''}
+      ${row('Envío', o.ship ? (o.ship.price ? (o.ship.from ? 'desde ' : '') + fmt(o.ship.price) : 'Gratis') : '<span class="muted">A elegir</span>')}
+      ${o.urgent ? row('Pedido urgente 2 hs', fmt(o.urgent)) : ''}
+      ${o.mpFee ? row(`Comisión Mercado Pago (${MP_FEE_PCT}%)`, fmt(o.mpFee)) : ''}
+      <div class="sum-row sum-total"><dt>Total</dt><dd>${fmt(o.total)}</dd></div>
+    </dl>
+    ${showMinNote ? `<p class="sum-note"><i class="ph ph-info" aria-hidden="true"></i> Compra mínima ${fmt(MIN_ORDER)} en productos.</p>` : ''}`;
+}
+
+
+/* ---------- Pedido de ejemplo para presentar la demo ----------
+   ?demo=pedido  carrito con varias copias (supera el mínimo)
+   ?demo=minimo  carrito chico, debajo de la compra mínima
+   ?demo=pago    carrito + datos cargados, para ir directo al pago */
+function seedDemo(kind) {
+  const ph = (ids) => ids.map((id) => ({ name: 'foto-' + id + '.jpg', src: 'https://picsum.photos/id/' + id + '/420/560', land: false, qty: 1 }));
+  const items = kind === 'minimo'
+    ? [{ id: 'd1', size: '13x18', paper: 'brillo', border: 'sin', photos: ph([1027]) }]
+    : [
+        { id: 'd1', size: '10x15', paper: 'brillo', border: 'sin', photos: ph([1011, 1015, 1025, 1027, 1035, 1062, 64, 237]).map((p, i) => ({ ...p, qty: i < 4 ? 8 : 6 })) },
+        { id: 'd2', size: '15x21', paper: 'mate', border: 'con', photos: ph([1039, 1016]) },
+      ];
+  store.set('cart', { items, coupon: null, shipping: kind === 'pago' ? 'retiro-centro' : null, urgent: false });
+  if (kind === 'pago') store.set('customer', { nombre: 'Lucía', apellido: 'Ferreyra', dni: '34567812', telefono: '11 4785-2290', email: 'lucia.ferreyra@correo.com', pais: 'Argentina', region: 'Ciudad Autónoma de Buenos Aires', direccion: '', localidad: '', cp: '' });
+}
+
+/* ---------- Arranque ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+  const demo = new URLSearchParams(location.search).get('demo');
+  if (demo) seedDemo(demo);
+  renderHeader();
+  renderFooter();
+  initReveal();
+  const page = document.body.dataset.page;
+  const init = window.PAGES && window.PAGES[page];
+  if (init) init();
+});
+window.PAGES = window.PAGES || {};
