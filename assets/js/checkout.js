@@ -75,7 +75,7 @@ window.PAGES.pago = function () {
       <label class="opt-card">
         <input type="radio" name="payment" value="${p.id}" ${payment === p.id ? 'checked' : ''} ${p.disabled ? 'disabled' : ''}>
         <span class="radio" aria-hidden="true"></span>
-        ${p.mp ? '<span class="mp-mark" aria-hidden="true">MP</span>' : `<i class="ph ph-${p.icon} opt-icon" aria-hidden="true"></i>`}
+        ${p.mp ? '<img class="mp-logo" src="assets/icons/mp.svg" alt="" width="42" height="40">' : `<i class="ph ph-${p.icon} opt-icon" aria-hidden="true"></i>`}
         <span class="opt-body"><strong>${p.name}</strong><span>${p.detail}</span></span>
         ${p.extra ? `<span class="opt-price">${p.extra}</span>` : ''}
       </label>
@@ -92,7 +92,7 @@ window.PAGES.pago = function () {
         <div class="recap-head"><span>Entrega</span><a href="carrito.html#envio">Cambiar</a></div>
         <p>${ship.name}${cart.urgent ? ', urgente en 2 hs' : ''}<br>${ship.pickup ? ship.detail : addr ? esc(addr) : '<span style="color:var(--danger)">Falta la dirección de entrega.</span> <a href="datos.html">Agregarla</a>'}</p>
       </div>`;
-    $('#confirm-btn').textContent = payment === 'mp' ? `Pagar ${fmt(o.total)} con Mercado Pago` : 'Confirmar pedido';
+    $('#confirm-btn').innerHTML = payment === 'mp' ? `<span class="btn-pay">Pagar <b>${fmt(o.total)}</b> <span class="nw">con Mercado Pago</span></span>` : 'Confirmar pedido';
   }
 
   $('#pay-options').addEventListener('change', (e) => {

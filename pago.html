@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pago | Imprimí tus fotos</title>
-  <script>(function(){var q=new URLSearchParams(location.search).get('theme'),s=null;try{s=JSON.parse(localStorage.getItem('itf_theme'))}catch(e){}document.documentElement.dataset.theme=q||s||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
+  <script>(function(){var q=new URLSearchParams(location.search).get('theme'),s=null;try{s=JSON.parse(localStorage.getItem('itf_theme'))}catch(e){}document.documentElement.dataset.theme=q||s||'light'})()</script>
   <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/icons/regular/style.css">
   <link rel="stylesheet" href="assets/icons/fill/style.css">
@@ -35,9 +35,9 @@
           <div class="form-grid two" id="recap"></div>
         </section>
 
-        <div class="co-section" style="grid-auto-flow:column;justify-content:space-between;align-items:center">
+        <div class="co-actions">
+          <button class="btn btn-primary btn-block" type="submit" id="confirm-btn">Confirmar pedido</button>
           <a class="link-btn" href="datos.html"><i class="ph ph-arrow-left" aria-hidden="true"></i> Volver a tus datos</a>
-          <button class="btn btn-primary" type="submit" id="confirm-btn">Confirmar pedido</button>
         </div>
       </form>
 

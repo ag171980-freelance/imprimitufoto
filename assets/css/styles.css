@@ -843,3 +843,13 @@ body.has-paybar { padding-bottom: 76px; }
 .f-link .i-pin, .f-link .i-tel { top: .2em; }
 .f-link .i-wa { width: 1.15em; height: 1.15em; }
 h2 .i-pin { width: 1em; height: 1em; vertical-align: -0.12em; }
+
+/* Acciones del checkout: botón principal arriba, volver abajo */
+.co-actions { display: grid; gap: 1.1rem; justify-items: center; margin-top: 1.75rem; }
+.co-actions .btn { white-space: normal; text-align: center; padding-block: .7rem; }
+.co-actions .link-btn { display: inline-flex; align-items: center; gap: .4rem; }
+.btn-pay { font-weight: 600; }
+.btn-pay b { font-weight: 800; font-size: 1.1em; white-space: nowrap; }
+.mp-logo { width: 42px; height: auto; flex-shrink: 0; }
+.nw { white-space: nowrap; }
+[data-theme="dark"] .mp-logo { background: #fcfcfd; border-radius: 8px; padding: 3px 4px; box-sizing: content-box; width: 38px; }
