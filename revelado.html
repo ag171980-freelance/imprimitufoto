@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Revelado de fotos | Imprimí tus fotos</title>
+  <meta name="description" content="Revelado digital Kodak en todos los tamaños: copias de 9×13 a 60×90, imanes, fotos instantáneas y ampliaciones.">
+  <script>(function(){var q=new URLSearchParams(location.search).get('theme'),s=null;try{s=JSON.parse(localStorage.getItem('itf_theme'))}catch(e){}document.documentElement.dataset.theme=q||s||'light'})()</script>
+  <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/icons/regular/style.css">
+  <link rel="stylesheet" href="assets/icons/fill/style.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="icon" href="assets/img/logo.png">
+</head>
+<body data-page="catalogo" data-cat="revelado">
+  <header id="site-header"></header>
+
+  <main class="container catalog">
+    <nav class="crumbs" aria-label="Estás en">
+      <a href="index.html">Inicio</a><i class="ph ph-caret-right" aria-hidden="true"></i>
+      <span>Productos</span><i class="ph ph-caret-right" aria-hidden="true"></i>
+      <span id="crumb-cat" aria-current="page"></span>
+    </nav>
+
+    <div class="cat-head">
+      <h1 id="cat-title"></h1>
+      <p class="lead" id="cat-lead"></p>
+    </div>
+
+    <nav class="cat-tabs" id="cat-tabs" aria-label="Categorías"></nav>
+
+    <div class="cat-toolbar" role="region" aria-label="Ordenar y mostrar">
+      <div class="tb-group">
+        <label class="tb-field"><span>Ordenar por</span>
+          <select class="select" id="sort">
+            <option value="pop">Popularidad</option>
+            <option value="date">Fecha</option>
+            <option value="price">Precio</option>
+            <option value="name">Nombre</option>
+          </select>
+        </label>
+        <button class="tb-btn" type="button" id="dir"></button>
+        <label class="tb-field"><span>Mostrar</span>
+          <select class="select" id="per">
+            <option value="12">12</option>
+            <option value="24">24</option>
+            <option value="36">36</option>
+          </select>
+        </label>
+      </div>
+      <div class="tb-group">
+        <span class="tb-count" id="count" aria-live="polite"></span>
+        <div class="tb-view" role="group" aria-label="Vista">
+          <button class="tb-btn" type="button" data-view="grid" aria-label="Ver en grilla"><i class="ph ph-squares-four" aria-hidden="true"></i></button>
+          <button class="tb-btn" type="button" data-view="list" aria-label="Ver en lista"><i class="ph ph-list-bullets" aria-hidden="true"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="products" id="products"></div>
+    <nav class="pager" id="pager" aria-label="Páginas"></nav>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/catalogo.js"></script>
+  <script src="assets/js/productos.js"></script>
+</body>
+</html>

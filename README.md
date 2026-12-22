@@ -7,6 +7,7 @@ Todo el estado (carrito, sesión, datos) se guarda en el navegador con localStor
 - Doble clic en `index.html`, o con XAMPP: http://localhost/webs/imprimitusfotos/
 
 ## Vistas
+- `revelado.html`, `albumes.html`, `portarretratos.html`, `varios.html`: listados por categoría con orden, cantidad por página, paginación y vista grilla o lista. Datos, fotos y orden de popularidad y fecha tomados de la web actual (`assets/js/catalogo.js`).
 | Archivo | Qué muestra |
 |---|---|
 | index.html | Inicio: tamaños más pedidos, comparador a escala, descuentos, envíos, reseñas, FAQ |
@@ -36,5 +37,10 @@ Todo el estado (carrito, sesión, datos) se guarda en el navegador con localStor
   - Priorizar 10×15, polaroid y las ampliaciones (30×45, 40×50). Las medidas sin contenido propio suficiente se pueden agrupar.
   - Confirmar con datos de búsqueda reales (Search Console o el planificador de palabras clave) antes de definir cuántas páginas.
   - En WooCommerce, cada medida puede ser un producto con su propia página.
+- **Avisos de compra por email y WhatsApp.** Al confirmar un pedido, mandarle al cliente un mensaje por los dos canales, distinto según cómo pagó:
+  - Mercado Pago: confirmación de que la compra se hizo y el pago quedó aprobado.
+  - Transferencia: aviso de que tiene que transferir, con el alias, el CBU, el monto y el número de pedido.
+  - Efectivo al retirar: aviso de que paga en el local al retirar, con la dirección y el horario.
+- **Álbumes, Porta Retratos y Varios:** en la demo el botón de cada producto es "Consultar" por WhatsApp. En la versión final van con su página de producto y "Agregar al carrito".
 
 Precios, envíos y reseñas tomados de imprimitusfotos.com (12/2026).

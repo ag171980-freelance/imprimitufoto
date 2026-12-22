@@ -136,8 +136,15 @@ function renderHeader() {
   const user = store.get('user', null);
   const page = document.body.dataset.page;
   const minimal = el.dataset.variant === 'checkout';
+  const PRODUCTS = [
+    ['revelado', 'Revelado', 'Copias, imanes y ampliaciones', 'image-square'],
+    ['albumes', 'Álbumes', 'Para guardar tus fotos', 'book-open'],
+    ['portarretratos', 'Porta Retratos', 'Marcos de 10×15 a 60×80', 'frame-corners'],
+    ['varios', 'Varios', 'Tazas, pines, llaveros y más', 'gift'],
+  ];
+  const cat = document.body.dataset.cat;
+  const inProducts = page === 'catalogo' || page === 'revelar';
   const nav = [
-    ['revelar.html', 'Revelado', 'revelar'],
     ['index.html#precios', 'Precios', ''],
     ['index.html#envios', 'Envíos', ''],
     ['index.html#ayuda', 'Ayuda', ''],
@@ -155,6 +162,12 @@ function renderHeader() {
           <button class="icon-btn" id="theme-toggle" type="button"></button>
         </div>` : `
       <nav class="main-nav" aria-label="Principal">
+        <div class="nav-drop">
+          <button class="nav-drop-btn" type="button" aria-expanded="false" aria-controls="nav-drop-panel" ${inProducts ? 'data-current' : ''}>Productos<i class="ph ph-caret-down" aria-hidden="true"></i></button>
+          <div class="nav-drop-panel" id="nav-drop-panel" hidden>
+            ${PRODUCTS.map(([id, label, hint, icon]) => `<a href="${id}.html" ${id === cat ? 'aria-current="page"' : ''}><i class="ph ph-${icon}" aria-hidden="true"></i><span><strong>${label}</strong><small>${hint}</small></span></a>`).join('')}
+          </div>
+        </div>
         ${nav.map(([href, label, id]) => `<a href="${href}" ${id && id === page ? 'aria-current="page"' : ''}>${label}</a>`).join('')}
       </nav>
       <div class="header-actions">
@@ -178,6 +191,10 @@ function renderHeader() {
     ${minimal ? '' : `
     <div class="mobile-nav" hidden>
       <div class="container">
+        <div class="mnav-group">
+          <span class="mnav-title">Productos</span>
+          ${PRODUCTS.map(([id, label, , icon]) => `<a href="${id}.html" ${id === cat ? 'aria-current="page"' : ''}><i class="ph ph-${icon}" aria-hidden="true"></i>${label}</a>`).join('')}
+        </div>
         ${nav.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}
         <a class="btn btn-primary" href="revelar.html">Subir fotos</a>
       </div>
@@ -195,6 +212,21 @@ function renderHeader() {
     tog.innerHTML = `<i class="ph ph-${open ? 'x' : 'list'}" aria-hidden="true"></i>`;
   });
   $$('.mobile-nav a', el).forEach((a) => a.addEventListener('click', () => { $('.mobile-nav', el).hidden = true; }));
+
+  // Menú Productos: se abre con clic o al pasar el mouse; se cierra con Escape, clic afuera o al salir.
+  const drop = $('.nav-drop', el);
+  if (drop) {
+    const btn = $('.nav-drop-btn', drop);
+    const panel = $('.nav-drop-panel', drop);
+    let t;
+    const setOpen = (open) => { panel.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
+    btn.addEventListener('click', () => setOpen(panel.hidden));
+    drop.addEventListener('mouseenter', () => { if (matchMedia('(hover: hover)').matches) { clearTimeout(t); setOpen(true); } });
+    drop.addEventListener('mouseleave', () => { if (matchMedia('(hover: hover)').matches) t = setTimeout(() => setOpen(false), 180); });
+    drop.addEventListener('focusout', (e) => { if (!drop.contains(e.relatedTarget)) setOpen(false); });
+    document.addEventListener('click', (e) => { if (!drop.contains(e.target)) setOpen(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); } });
+  }
 
   const ub = $('.user-btn', el);
   if (ub) {
@@ -247,8 +279,8 @@ function renderFooter() {
         <a class="f-link" href="https://www.instagram.com/imprimitusfotos/" target="_blank" rel="noopener"><i class="i-ig" aria-hidden="true"></i><span>@imprimitusfotos</span></a></p>
       </div>
       <div>
-        <h3>Comprar</h3>
-        <p><a href="revelar.html">Revelado digital</a><br><a href="index.html#precios">Tamaños y precios</a><br><a href="index.html#ayuda">Preguntas frecuentes</a></p>
+        <h3>Productos</h3>
+        <p><a href="revelado.html">Revelado</a><br><a href="albumes.html">Álbumes</a><br><a href="portarretratos.html">Porta Retratos</a><br><a href="varios.html">Varios</a></p>
       </div>
     </div>
     <div class="container footer-base">
