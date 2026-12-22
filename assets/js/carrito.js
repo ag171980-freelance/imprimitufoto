@@ -2,7 +2,46 @@ window.PAGES.carrito = function () {
   renderSteps(0);
   const root = $('#cart-root');
 
+  function prodCard(l) {
+    const it = l.item;
+    const opts = Object.values(it.opts || {});
+    const photos = it.photos || [];
+    const thumb = photos.length
+      ? photos.slice(0, 3).map((p) => `<span class="tp"><img src="${esc(p.src)}" alt=""></span>`).join('')
+      : `<span class="tp tp-prod"><img src="${esc(it.img)}" alt=""></span>`;
+    return `
+      <article class="cart-item">
+        <div class="ci-top">
+          <div class="ci-thumb" aria-hidden="true">${thumb}</div>
+          <div>
+            <div class="ci-title">
+              <div>
+                <h3><a href="producto.html?p=${esc(it.slug)}">${esc(it.name)}</a></h3>
+                <div class="ci-tags">
+                  ${opts.map((o) => `<span class="badge">${esc(o)}</span>`).join('')}
+                  ${photos.length ? `<span class="badge">${photos.length} ${photos.length === 1 ? 'foto' : 'fotos'}</span>` : ''}
+                </div>
+              </div>
+              <div class="ci-total"><b>${fmt(l.total)}</b></div>
+            </div>
+          </div>
+        </div>
+        <dl class="ci-detail">
+          <div><dt>Cantidad</dt><dd>${l.qty}</dd></div>
+          <div><dt>Precio por unidad</dt><dd>${fmt(it.unit)}</dd></div>
+        </dl>
+        <div class="ci-actions">
+          <span class="ci-hint"></span>
+          <span class="ci-btns">
+            <a class="icon-btn" href="producto.html?p=${esc(it.slug)}&amp;edit=${it.id}"><i class="ph ph-pencil-simple" aria-hidden="true"></i>Editar</a>
+            <button class="icon-btn danger" type="button" data-remove="${it.id}"><i class="ph ph-trash" aria-hidden="true"></i>Quitar</button>
+          </span>
+        </div>
+      </article>`;
+  }
+
   function itemCard(l) {
+    if (l.prod) return prodCard(l);
     const it = l.item;
     const s = l.size;
     const thumbs = it.photos.slice(0, 3).map((p) => `<span class="tp"><img src="${esc(p.src)}" alt=""></span>`).join('');
@@ -114,7 +153,7 @@ window.PAGES.carrito = function () {
         <div>
           <section class="co-section" aria-label="Compra mínima">${minBlock(o)}</section>
           <section class="co-section" aria-labelledby="h-items">
-            <h2 id="h-items">Productos <span class="muted" style="font-weight:600;font-size:1rem">${cartQty(c)} copias</span></h2>
+            <h2 id="h-items">Productos <span class="muted" style="font-weight:600;font-size:1rem">${cartCountLabel(c)}</span></h2>
             <div>${o.lines.map(itemCard).join('')}</div>
             <div><a class="btn btn-ghost btn-sm" href="revelar.html"><i class="ph ph-plus" aria-hidden="true"></i>Agregar otro tamaño</a></div>
           </section>

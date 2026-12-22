@@ -12,6 +12,7 @@ Todo el estado (carrito, sesión, datos) se guarda en el navegador con localStor
 |---|---|
 | index.html | Inicio: tamaños más pedidos, comparador a escala, descuentos, envíos, reseñas, FAQ |
 | revelar.html | Subir fotos, elegir tamaño, papel y borde, precio con descuento (`?t=15x21`) |
+| producto.html | Álbumes, portarretratos y varios (`?p=<slug>`): galería, color o tamaño, fotos propias si el producto las lleva, cantidad y agregar al carrito. Datos en `assets/js/producto-data.js` |
 | carrito.html | Detalle de productos, compra mínima, cupón, envíos y total |
 | datos.html | Datos del comprador |
 | pago.html | Transferencia, efectivo al retirar o Mercado Pago, y confirmación |
@@ -41,6 +42,6 @@ Todo el estado (carrito, sesión, datos) se guarda en el navegador con localStor
   - Mercado Pago: confirmación de que la compra se hizo y el pago quedó aprobado.
   - Transferencia: aviso de que tiene que transferir, con el alias, el CBU, el monto y el número de pedido.
   - Efectivo al retirar: aviso de que paga en el local al retirar, con la dirección y el horario.
-- **Álbumes, Porta Retratos y Varios:** en la demo el botón de cada producto es "Consultar" por WhatsApp. En la versión final van con su página de producto y "Agregar al carrito".
+- **Páginas de producto:** cada producto tiene su página en `producto.html?p=<slug>` (álbumes, portarretratos, varios y los revelados que no entran en el configurador: 40×60 a 60×90, 4×4 e instantáneos). La descripción está copiada tal cual de la web actual, con sus errores de tipeo; solo se sacaron los códigos internos (BDA.4, PF14060...). En la versión final conviene una URL limpia por producto (`/porta-retrato-10x15-marco-fino/`) y revisar los textos con el cliente. Las muestras de color del selector son aproximadas y la galería no cambia según el color.
 
 Precios, envíos y reseñas tomados de imprimitusfotos.com (12/2026).

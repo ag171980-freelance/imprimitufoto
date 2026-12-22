@@ -10,8 +10,8 @@ const SIZES = [
   { id: '15x21',  name: '15×21',         w: 15, h: 21, price: 2200,  disc: true,  time: '24 hs' },
   { id: '20x25',  name: '20×25',         w: 20, h: 25, price: 3450,  disc: false, time: '24 hs' },
   { id: '20x30',  name: '20×30',         w: 20, h: 30, price: 3500,  disc: false, time: '24 hs' },
-  { id: '30x45',  name: '30×45',         w: 30, h: 45, price: 14500, disc: false, time: '72 hs' },
-  { id: '40x50',  name: '40×50',         w: 40, h: 50, price: 18900, disc: false, time: '72 hs' },
+  { id: '30x45',  name: '30×45',         w: 30, h: 45, price: 14500, disc: false, time: '72 hs', mateOnly: true },
+  { id: '40x50',  name: '40×50',         w: 40, h: 50, price: 18900, disc: false, time: '72 hs', mateOnly: true },
 ];
 
 // Descuento por cantidad, para fotos del mismo tamaño.
@@ -57,6 +57,26 @@ const sizeById = (id) => SIZES.find((s) => s.id === id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const prefersReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* Miniatura liviana de una foto subida, para poder guardarla en localStorage. */
+function makeThumb(file) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const max = 420;
+      const r = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * r);
+      c.height = Math.round(img.height * r);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve({ src: c.toDataURL('image/jpeg', .72), land: img.width > img.height });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+    img.src = url;
+  });
+}
+
 function tierFor(qty) {
   let t = null;
   for (const tier of TIERS) if (qty >= tier.min) t = tier;
@@ -81,15 +101,31 @@ const store = {
 const emptyCart = () => ({ items: [], coupon: null, shipping: null, urgent: false });
 const getCart = () => ({ ...emptyCart(), ...store.get('cart', {}) });
 const saveCart = (c) => { const ok = store.set('cart', c); updateCartBadge(); return ok; };
-const itemQty = (it) => it.photos.reduce((a, p) => a + p.qty, 0);
+/* Hay dos tipos de ítem: revelado (size + photos, cada foto con sus copias)
+   y producto (kind 'prod': álbumes, portarretratos, varios; precio unitario fijo). */
+const isProd = (it) => it.kind === 'prod';
+const itemQty = (it) => (isProd(it) ? it.qty : it.photos.reduce((a, p) => a + p.qty, 0));
 const cartQty = (c = getCart()) => c.items.reduce((a, it) => a + itemQty(it), 0);
+/* "24 copias y 2 productos" */
+function cartCountLabel(c = getCart()) {
+  const copies = c.items.filter((i) => !isProd(i)).reduce((a, i) => a + itemQty(i), 0);
+  const prods = c.items.filter(isProd).reduce((a, i) => a + itemQty(i), 0);
+  const parts = [];
+  if (copies) parts.push(copies + (copies === 1 ? ' copia' : ' copias'));
+  if (prods) parts.push(prods + (prods === 1 ? ' producto' : ' productos'));
+  return parts.join(' y ');
+}
 
 /* Calcula todo el pedido. Devuelve líneas y totales. */
 function priceOrder(cart, payment = null) {
   const qtyBySize = {};
-  cart.items.forEach((it) => { qtyBySize[it.size] = (qtyBySize[it.size] || 0) + itemQty(it); });
+  cart.items.forEach((it) => { if (!isProd(it)) qtyBySize[it.size] = (qtyBySize[it.size] || 0) + itemQty(it); });
 
   const lines = cart.items.map((it) => {
+    if (isProd(it)) {
+      const gross = it.unit * it.qty;
+      return { item: it, prod: true, qty: it.qty, tier: null, gross, disc: 0, total: gross };
+    }
     const s = sizeById(it.size);
     const qty = itemQty(it);
     const tier = s.disc ? tierFor(qtyBySize[it.size]) : null;
@@ -143,7 +179,7 @@ function renderHeader() {
     ['varios', 'Varios', 'Tazas, pines, llaveros y más', 'gift'],
   ];
   const cat = document.body.dataset.cat;
-  const inProducts = page === 'catalogo' || page === 'revelar';
+  const inProducts = page === 'catalogo' || page === 'revelar' || page === 'producto';
   const nav = [
     ['index.html#precios', 'Precios', ''],
     ['index.html#envios', 'Envíos', ''],
@@ -374,6 +410,7 @@ function seedDemo(kind) {
     : [
         { id: 'd1', size: '10x15', paper: 'brillo', border: 'sin', photos: ph([1011, 1015, 1025, 1027, 1035, 1062, 64, 237]).map((p, i) => ({ ...p, qty: i < 4 ? 8 : 6 })) },
         { id: 'd2', size: '15x21', paper: 'mate', border: 'con', photos: ph([1039, 1016]) },
+        { id: 'd3', kind: 'prod', slug: 'porta-retrato-10x15-marco-fino', name: 'Porta Retrato 10×15 marco fino', img: 'assets/img/productos/bda_1-300x400.jpg', unit: 3999, qty: 2, opts: { Color: 'Negro' } },
       ];
   store.set('cart', { items, coupon: null, shipping: kind === 'pago' ? 'retiro-centro' : null, urgent: false });
   if (kind === 'pago') store.set('customer', { nombre: 'Lucía', apellido: 'Ferreyra', dni: '34567812', telefono: '11 4785-2290', email: 'lucia.ferreyra@correo.com', pais: 'Argentina', region: 'Ciudad Autónoma de Buenos Aires', direccion: '', localidad: '', cp: '' });

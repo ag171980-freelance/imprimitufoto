@@ -69,7 +69,7 @@
           </div>
 
           <div class="cfg-block">
-            <div class="cfg-label">Papel</div>
+            <div class="cfg-label">Papel <span id="paper-note"></span></div>
             <div class="seg">
               <label><input type="radio" name="paper" value="brillo" checked><strong>Brillo</strong><span>Colores intensos</span></label>
               <label><input type="radio" name="paper" value="mate"><strong>Mate</strong><span>Sin reflejos ni huellas</span></label>
@@ -107,7 +107,7 @@
     <section class="spec" aria-labelledby="spec-title">
       <div style="display:grid;gap:1rem;align-content:start">
         <h2 class="h-section" id="spec-title" style="font-size:clamp(1.6rem,2.6vw,2.2rem)">Detalle del producto</h2>
-        <p class="lead" style="font-size:1.05rem">Revelado químico en laboratorio Kodak. Ajustamos luz, color y encuadre de cada foto antes de imprimirla.</p>
+        <div class="pd-feats" id="spec-desc"></div>
         <div class="other-sizes" id="other-sizes"></div>
       </div>
       <dl id="spec-list"></dl>
@@ -116,6 +116,7 @@
 
   <footer id="site-footer"></footer>
   <script src="assets/js/app.js"></script>
+  <script src="assets/js/producto-data.js"></script>
   <script src="assets/js/revelar.js"></script>
 </body>
 </html>

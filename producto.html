@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Producto | Imprimí tus fotos</title>
+  <meta name="description" content="Álbumes, portarretratos y regalos con tu foto. Retiro gratis en el Centro o Saavedra, o envío a todo el país.">
+  <script>(function(){var q=new URLSearchParams(location.search).get('theme'),s=null;try{s=JSON.parse(localStorage.getItem('itf_theme'))}catch(e){}document.documentElement.dataset.theme=q||s||'light'})()</script>
+  <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/icons/regular/style.css">
+  <link rel="stylesheet" href="assets/icons/fill/style.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="icon" href="assets/img/logo.png">
+</head>
+<body data-page="producto">
+  <header id="site-header"></header>
+
+  <main class="container" id="pd-root">
+    <nav class="crumbs" aria-label="Estás en">
+      <a href="index.html">Inicio</a><i class="ph ph-caret-right" aria-hidden="true"></i>
+      <a href="#" id="crumb-cat"></a><i class="ph ph-caret-right" aria-hidden="true"></i>
+      <span id="crumb-name" aria-current="page"></span>
+    </nav>
+
+    <div class="pd">
+      <!-- Galería -->
+      <section class="pd-gallery" aria-label="Fotos del producto">
+        <div class="pd-main"><img id="pd-main-img" src="" alt="" width="900" height="900"></div>
+        <div class="pd-thumbs" id="pd-thumbs"></div>
+      </section>
+
+      <!-- Compra -->
+      <div class="pd-buy">
+        <h1 id="pd-title"></h1>
+        <div class="pd-price"><span class="price" id="pd-price"></span><span class="muted" id="pd-unit">por unidad</span></div>
+        <p class="pd-lead" id="pd-lead"></p>
+
+        <form class="panel" id="pd-form" novalidate>
+          <fieldset class="cfg-block pd-opts" id="pd-opts" hidden>
+            <legend class="cfg-label"><span id="pd-opt-label"></span><span id="pd-opt-value"></span></legend>
+            <div id="pd-opt-list"></div>
+          </fieldset>
+
+          <section class="cfg-block pd-photos" id="pd-photos" hidden aria-labelledby="pd-photos-title">
+            <div class="cfg-label"><span id="pd-photos-title">Tu foto</span><span id="pd-photo-count"></span></div>
+            <p class="pd-hint" id="pd-photo-hint"></p>
+            <label class="dropzone compact" id="dropzone" for="file-input">
+              <span class="dz-icon"><i class="ph ph-upload-simple" aria-hidden="true"></i></span>
+              <h2>Elegir fotos</h2>
+            </label>
+            <input id="file-input" type="file" accept="image/*" multiple class="sr-only">
+            <button class="link-btn pd-samples" type="button" id="use-samples">Usar fotos de ejemplo</button>
+            <div class="pd-photo-list" id="pd-photo-list"></div>
+          </section>
+
+          <div class="cfg-block pd-qty" id="pd-qty">
+            <label class="cfg-label" for="qty" id="pd-qty-label">Cantidad</label>
+            <span class="stepper stepper-lg">
+              <button type="button" data-qty="-1" aria-label="Uno menos"><i class="ph ph-minus" aria-hidden="true"></i></button>
+              <input id="qty" type="number" min="1" max="99" value="1" inputmode="numeric">
+              <button type="button" data-qty="1" aria-label="Uno más"><i class="ph ph-plus" aria-hidden="true"></i></button>
+            </span>
+          </div>
+
+          <div class="buy-sum" id="pd-sum" aria-live="polite"></div>
+
+          <div class="config-actions">
+            <button class="btn btn-primary btn-block" type="submit" id="add-btn"><i class="ph ph-shopping-bag" aria-hidden="true"></i><span>Agregar al carrito</span></button>
+            <a class="btn btn-ghost btn-block" href="carrito.html" id="go-cart" hidden>Ir al carrito</a>
+          </div>
+        </form>
+
+        <ul class="pd-perks">
+          <li id="pd-time" hidden><i class="ph ph-clock" aria-hidden="true"></i><span></span></li>
+          <li><i class="ph ph-storefront" aria-hidden="true"></i><span>Retiro gratis en Bolívar 238 (Centro) o en Saavedra.</span></li>
+          <li><i class="ph ph-truck" aria-hidden="true"></i><span>Envío en CABA, GBA y a todo el país.</span></li>
+          <li><i class="ph ph-receipt" aria-hidden="true"></i><span id="pd-min"></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Detalle -->
+    <section class="spec pd-spec" aria-labelledby="spec-title" id="pd-spec">
+      <div class="pd-spec-text">
+        <h2 class="h-section" id="spec-title" style="font-size:clamp(1.6rem,2.6vw,2.2rem)">Detalle del producto</h2>
+        <div class="pd-feats" id="pd-feats"></div>
+        <a class="pd-ask" id="pd-ask" target="_blank" rel="noopener"><i class="i-wa" aria-hidden="true"></i>¿Tenés una duda? Escribinos</a>
+      </div>
+      <dl id="pd-specs"></dl>
+    </section>
+
+    <!-- Relacionados -->
+    <section class="pd-related" aria-labelledby="rel-title">
+      <div class="pd-rel-head">
+        <h2 id="rel-title"></h2>
+        <a id="rel-all" class="link-arrow"></a>
+      </div>
+      <div class="products is-grid" id="pd-rel"></div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/catalogo.js"></script>
+  <script src="assets/js/producto-data.js"></script>
+  <script src="assets/js/productos.js"></script>
+  <script src="assets/js/producto.js"></script>
+</body>
+</html>

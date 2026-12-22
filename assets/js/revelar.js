@@ -28,26 +28,6 @@ window.PAGES.revelar = function () {
     <label class="size-chip"><input type="radio" name="size" value="${s.id}" ${s.id === state.size ? 'checked' : ''}>
       <strong>${s.polaroid ? '9×13 P' : s.name}</strong><span>${fmt(s.price)}</span></label>`).join('');
 
-  /* Fotos: miniaturas livianas para poder guardarlas en localStorage */
-  function makeThumb(file) {
-    return new Promise((resolve) => {
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
-        const max = 420;
-        const r = Math.min(1, max / Math.max(img.width, img.height));
-        const c = document.createElement('canvas');
-        c.width = Math.round(img.width * r);
-        c.height = Math.round(img.height * r);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        resolve({ src: c.toDataURL('image/jpeg', .72), land: img.width > img.height });
-      };
-      img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
-      img.src = url;
-    });
-  }
-
   async function addFiles(files) {
     const imgs = [...files].filter((f) => f.type.startsWith('image/'));
     if (!imgs.length) { toast('Elegí archivos de imagen (JPG, PNG o HEIC).', 'error'); return; }
@@ -148,6 +128,13 @@ window.PAGES.revelar = function () {
       <span class="badge"><i class="ph ph-flask" aria-hidden="true"></i>Laboratorio Kodak</span>
       ${s.disc ? '<span class="badge badge-ok"><i class="ph ph-tag" aria-hidden="true"></i>Hasta 20% menos por cantidad</span>' : ''}`;
     $('#border-block').hidden = !!s.polaroid;
+    // 30×45 y 40×50 solo se hacen en mate (así lo dice la web actual).
+    const brillo = form.querySelector('input[name="paper"][value="brillo"]');
+    brillo.disabled = !!s.mateOnly;
+    $('#paper-note').textContent = s.mateOnly ? `Solo mate en ${s.name}` : '';
+    if (s.mateOnly && state.paper === 'brillo') { state.paper = 'mate'; form.elements.paper.value = 'mate'; }
+    const txt = (typeof REVELADO_TEXT !== 'undefined' && REVELADO_TEXT[s.id]) || { desc: [] };
+    $('#spec-desc').innerHTML = txt.desc.map((l) => `<p>${esc(l)}</p>`).join('');
     $('#ladder-block').hidden = !s.disc;
 
     const px = (cm, dpi) => Math.round(cm / 2.54 * dpi);
@@ -155,7 +142,7 @@ window.PAGES.revelar = function () {
       ['Medida', `${s.w} × ${s.h} cm`],
       ['Resolución ideal', `${px(s.w, 300)} × ${px(s.h, 300)} px`],
       ['Resolución mínima', `${px(s.w, 150)} × ${px(s.h, 150)} px`],
-      ['Papel', 'Fotográfico Kodak, brillo o mate'],
+      ['Papel', s.mateOnly ? 'Fotográfico, solo mate' : 'Fotográfico Kodak, brillo o mate'],
       ['Terminación', s.polaroid ? 'Marco blanco estilo Polaroid' : 'Con o sin borde blanco'],
       ['Listo en', s.time + ' hábiles'],
     ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');

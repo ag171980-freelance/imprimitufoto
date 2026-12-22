@@ -1,6 +1,34 @@
 /* Listado de productos por categoría: orden, cantidad por página, paginación y vista grilla/lista.
    El estado vive en la URL (?orden=precio&dir=asc&mostrar=24&pag=2) para que se pueda compartir;
    la vista elegida también se recuerda entre páginas. */
+/* Tarjeta de producto, compartida con la página de producto (relacionados). */
+const waLink = (name) => 'https://api.whatsapp.com/send?phone=5491133563406&text=' + encodeURIComponent(`Hola, quiero consultar por ${name}.`);
+const productHref = (p) => (p.size ? `revelar.html?t=${p.size}` : p.slug ? `producto.html?p=${p.slug}` : null);
+function productCard(p, { heading = 'h2' } = {}) {
+  const s = p.size && sizeById(p.size);
+  const href = productHref(p);
+  const price = p.priceTo ? `<span class="pc-from">desde</span> ${fmt(p.price)}` : fmt(p.price);
+  const cta = s
+    ? `<a class="btn btn-primary btn-sm" href="${href}" tabindex="-1"><i class="ph ph-upload-simple" aria-hidden="true"></i>Subir fotos</a>`
+    : href
+      ? `<a class="btn btn-ghost btn-sm" href="${href}" tabindex="-1">Ver producto</a>`
+      : `<a class="btn btn-ghost btn-sm" href="${waLink(p.name)}" target="_blank" rel="noopener"><i class="i-wa" aria-hidden="true"></i>Consultar</a>`;
+  const note = s
+    ? (s.disc ? '<span class="pc-note ok">Hasta 20% menos por cantidad</span>' : `<span class="pc-note">Listo en ${s.time}</span>`)
+    : (typeof PRODUCT_DETAILS !== 'undefined' && PRODUCT_DETAILS[p.slug] && PRODUCT_DETAILS[p.slug].photos ? '<span class="pc-note">Con tu foto</span>' : '');
+  const name = href ? `<a class="pc-link" href="${href}">${esc(p.name)}</a>` : esc(p.name);
+  return `
+    <article class="pcard${href ? ' has-link' : ''}">
+      <div class="pc-img"><img src="${p.img}" alt="" loading="lazy" width="300" height="300"></div>
+      <div class="pc-body">
+        <${heading} class="pc-name">${name}</${heading}>
+        <div class="pc-price">${price}</div>
+        ${note}
+      </div>
+      <div class="pc-cta">${cta}</div>
+    </article>`;
+}
+
 window.PAGES.catalogo = function () {
   const catId = document.body.dataset.cat;
   const cat = CATALOG[catId];
@@ -47,31 +75,6 @@ window.PAGES.catalogo = function () {
     return state.dir === 'desc' ? list.reverse() : list;
   }
 
-  const waLink = (p) => 'https://api.whatsapp.com/send?phone=5491133563406&text=' + encodeURIComponent(`Hola, quiero consultar por ${p.name}.`);
-  function priceHTML(p) {
-    if (p.priceTo) return `<span class="pc-from">desde</span> ${fmt(p.price)}`;
-    return fmt(p.price);
-  }
-  function card(p) {
-    const s = p.size && sizeById(p.size);
-    const cta = s
-      ? `<a class="btn btn-primary btn-sm" href="revelar.html?t=${s.id}"><i class="ph ph-upload-simple" aria-hidden="true"></i>Subir fotos</a>`
-      : `<a class="btn btn-ghost btn-sm" href="${waLink(p)}" target="_blank" rel="noopener"><i class="i-wa" aria-hidden="true"></i>Consultar</a>`;
-    const note = s
-      ? (s.disc ? '<span class="pc-note ok">Hasta 20% menos por cantidad</span>' : `<span class="pc-note">Listo en ${s.time}</span>`)
-      : '';
-    return `
-      <article class="pcard">
-        <div class="pc-img"><img src="${p.img}" alt="${esc(p.name)}" loading="lazy" width="300" height="300"></div>
-        <div class="pc-body">
-          <h2 class="pc-name">${esc(p.name)}</h2>
-          <div class="pc-price">${priceHTML(p)}</div>
-          ${note}
-        </div>
-        <div class="pc-cta">${cta}</div>
-      </article>`;
-  }
-
   function syncURL() {
     const q = new URLSearchParams();
     if (state.sort !== 'pop') q.set('orden', SORTS[state.sort].param);
@@ -98,7 +101,7 @@ window.PAGES.catalogo = function () {
     $$('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
 
     grid.className = 'products is-' + state.view;
-    grid.innerHTML = shown.map(card).join('');
+    grid.innerHTML = shown.map((p) => productCard(p)).join('');
     $('#count').textContent = list.length > state.per
       ? `${from + 1}-${from + shown.length} de ${list.length} productos`
       : `${list.length} productos`;

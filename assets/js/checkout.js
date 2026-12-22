@@ -8,7 +8,7 @@ function sideSummary(cart, payment) {
       <h2>Tu pedido</h2><a href="carrito.html" style="font-weight:600;font-size:.92rem">Editar</a>
     </div>
     <div class="sum-mini">
-      ${o.lines.map((l) => `<div class="r"><span>${l.qty} × ${l.size.name}, ${PAPERS[l.item.paper].toLowerCase()}</span><span>${fmt(l.total)}</span></div>`).join('')}
+      ${o.lines.map((l) => `<div class="r"><span>${l.prod ? `${l.qty} × ${esc(l.item.name)}${Object.values(l.item.opts || {}).map((v) => ', ' + esc(v).toLowerCase()).join('')}` : `${l.qty} × ${l.size.name}, ${PAPERS[l.item.paper].toLowerCase()}`}</span><span>${fmt(l.total)}</span></div>`).join('')}
     </div>
     ${totalsHTML(o)}
     ${o.minAdj ? `<p class="sum-note" style="color:var(--text)"><i class="ph ph-asterisk" aria-hidden="true"></i> Diferencia para llegar a la compra mínima de ${fmt(MIN_ORDER)}.</p>` : ''}`;
