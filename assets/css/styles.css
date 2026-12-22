@@ -149,7 +149,8 @@ p { margin: 0; }
 .main-nav a { padding: .5rem .75rem; border-radius: var(--r-ctl); text-decoration: none; font-weight: 600; color: var(--muted); }
 .main-nav a:hover, .main-nav a[aria-current] { color: var(--text); background: var(--surface-2); }
 .header-actions { margin-left: auto; display: flex; align-items: center; gap: .25rem; }
-.header-secure { margin-left: auto; display: inline-flex; align-items: center; gap: .4rem; color: var(--muted); font-weight: 600; font-size: .95rem; }
+.header-secure { margin-left: auto; display: inline-flex; align-items: center; gap: .4rem; color: var(--muted); font-weight: 600; font-size: .95rem; white-space: nowrap; }
+@media (max-width: 379px) { .header-secure span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 .header-secure + .header-actions { margin-left: .5rem; }
 .cart-count {
   position: absolute; top: 2px; right: 0; min-width: 19px; height: 19px; padding: 0 5px;
@@ -1425,3 +1426,21 @@ h2 .i-pin { width: 1em; height: 1em; vertical-align: -0.12em; }
 
 .done-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 .done-signup a { color: var(--text); font-weight: 700; }
+
+/* ---------- Checkout: datos y confirmación ---------- */
+#address-note a, .done-box .field-help a { color: var(--text); font-weight: 700; }
+#address-fields[hidden] { display: none; }
+.done-wrap { max-width: 640px; margin: 40px auto 96px; }
+.done-box > .done-title, .done-box > .done-step, .done-box > .next-steps, .done-box > .done-detail, .done-box > .done-actions { justify-self: stretch; }
+.done-title { display: grid; gap: .5rem; }
+.done-step { display: grid; gap: .9rem; justify-items: start; padding: 20px; border-radius: var(--r-surf); border: 1.5px solid color-mix(in srgb, var(--accent) 70%, var(--text) 10%); background: var(--accent-soft); }
+.done-step h2 { font-size: 1.25rem; }
+.done-step .bank { background: var(--surface); }
+.bank .r { align-items: center; }
+.copy-val { display: inline-flex; align-items: center; gap: .25rem; min-width: 0; color: var(--text) !important; }
+.copy-val b { overflow-wrap: anywhere; }
+.copy-btn { min-height: 32px; min-width: 32px; padding: 0; margin-block: -4px; }
+.copy-btn i { font-size: 1.1rem; }
+.next-steps b { font-weight: 700; }
+.done-detail { padding-top: 1rem; border-top: 1px solid var(--line); }
+@media (max-width: 479px) { .done-box { padding: 24px 20px; } .done-wrap { margin-top: 24px; } }

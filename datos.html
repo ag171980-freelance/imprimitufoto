@@ -51,40 +51,41 @@
             </div>
             <div class="field span-2">
               <label for="email">Correo electrónico <span class="opt">(opcional)</span></label>
-              <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="nombre@correo.com">
+              <input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="nombre@correo.com" aria-describedby="email-help">
+              <span class="field-help" id="email-help">Para mandarte la confirmación y el detalle del pedido.</span>
               <span class="field-error" hidden></span>
             </div>
           </div>
         </section>
 
-        <section class="co-section" aria-labelledby="h-address">
-          <h2 id="h-address"><i class="i-pin" aria-hidden="true"></i>Dirección</h2>
+        <section class="co-section" aria-labelledby="h-address" id="address-section">
+          <h2 id="h-address"><i class="i-pin" aria-hidden="true"></i>Dirección de entrega</h2>
           <p class="muted" id="address-note"></p>
-          <div class="form-grid two">
-            <div class="field">
-              <label for="pais">País <span class="opt">(opcional)</span></label>
-              <select class="select" id="pais" name="pais" autocomplete="country-name">
-                <option>Argentina</option><option>Uruguay</option><option>Chile</option><option>Paraguay</option><option>Otro</option>
-              </select>
+          <input type="hidden" name="pais" value="Argentina">
+          <div class="form-grid two" id="address-fields">
+            <div class="field span-2">
+              <label for="direccion">Calle y número</label>
+              <input class="input" id="direccion" name="direccion" autocomplete="street-address" placeholder="Ej: Av. Corrientes 1847, 3° B">
+              <span class="field-help">Sumá piso y departamento si tiene.</span>
+              <span class="field-error" hidden></span>
             </div>
             <div class="field">
-              <label for="region">Provincia o región <span class="opt">(opcional)</span></label>
+              <label for="localidad">Localidad o barrio</label>
+              <input class="input" id="localidad" name="localidad" autocomplete="address-level2">
+              <span class="field-error" hidden></span>
+            </div>
+            <div class="field">
+              <label for="cp">Código postal</label>
+              <input class="input" id="cp" name="cp" autocomplete="postal-code" placeholder="Ej: 1045">
+              <span class="field-error" hidden></span>
+            </div>
+            <div class="field span-2">
+              <label for="region">Provincia</label>
               <select class="select" id="region" name="region" autocomplete="address-level1">
                 <option value="">Elegí una opción</option>
                 <option>Ciudad Autónoma de Buenos Aires</option><option>Buenos Aires</option><option>Catamarca</option><option>Chaco</option><option>Chubut</option><option>Córdoba</option><option>Corrientes</option><option>Entre Ríos</option><option>Formosa</option><option>Jujuy</option><option>La Pampa</option><option>La Rioja</option><option>Mendoza</option><option>Misiones</option><option>Neuquén</option><option>Río Negro</option><option>Salta</option><option>San Juan</option><option>San Luis</option><option>Santa Cruz</option><option>Santa Fe</option><option>Santiago del Estero</option><option>Tierra del Fuego</option><option>Tucumán</option>
               </select>
-            </div>
-            <div class="field span-2">
-              <label for="direccion">Dirección <span class="opt">(opcional)</span></label>
-              <input class="input" id="direccion" name="direccion" autocomplete="street-address" placeholder="Calle, número, piso y depto">
-            </div>
-            <div class="field">
-              <label for="localidad">Localidad <span class="opt">(opcional)</span></label>
-              <input class="input" id="localidad" name="localidad" autocomplete="address-level2">
-            </div>
-            <div class="field">
-              <label for="cp">Código postal <span class="opt">(opcional)</span></label>
-              <input class="input" id="cp" name="cp" autocomplete="postal-code" inputmode="numeric">
+              <span class="field-error" hidden></span>
             </div>
           </div>
         </section>

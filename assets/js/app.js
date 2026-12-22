@@ -226,7 +226,7 @@ function renderHeader() {
         <span class="brand-name">Imprimí tus fotos</span>
       </a>
       ${minimal ? `
-        <div class="header-secure"><i class="ph ph-lock-simple" aria-hidden="true"></i> Compra segura</div>
+        <div class="header-secure"><i class="ph ph-lock-simple" aria-hidden="true"></i> <span>Compra segura</span></div>
         <div class="header-actions">
           <button class="icon-btn" id="theme-toggle" type="button"></button>
         </div>` : `

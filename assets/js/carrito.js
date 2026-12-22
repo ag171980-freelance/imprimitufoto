@@ -157,13 +157,13 @@ window.PAGES.carrito = function () {
             <div>${o.lines.map(itemCard).join('')}</div>
             <div><a class="btn btn-ghost btn-sm" href="revelar.html"><i class="ph ph-plus" aria-hidden="true"></i>Agregar otro tamaño</a></div>
           </section>
-          <section class="co-section" aria-labelledby="h-coupon">
-            <h2 id="h-coupon"><i class="ph ph-ticket" aria-hidden="true"></i>Cupón de descuento</h2>
-            ${couponBlock(c, o, couponError, couponValue)}
-          </section>
           <section class="co-section" aria-labelledby="h-ship" id="envio">
             <h2 id="h-ship"><i class="ph ph-truck" aria-hidden="true"></i>¿Cómo lo recibís?</h2>
             ${shippingBlock(c)}
+          </section>
+          <section class="co-section" aria-labelledby="h-coupon">
+            <h2 id="h-coupon"><i class="ph ph-ticket" aria-hidden="true"></i>Cupón de descuento</h2>
+            ${couponBlock(c, o, couponError, couponValue)}
           </section>
         </div>
         <aside class="co-side">

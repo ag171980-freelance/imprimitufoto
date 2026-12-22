@@ -10,7 +10,7 @@ function sideSummary(cart, payment) {
     <div class="sum-mini">
       ${o.lines.map((l) => `<div class="r"><span>${l.prod ? `${l.qty} × ${esc(l.item.name)}${Object.values(l.item.opts || {}).map((v) => ', ' + esc(v).toLowerCase()).join('')}` : `${l.qty} × ${l.size.name}, ${PAPERS[l.item.paper].toLowerCase()}`}</span><span>${fmt(l.total)}</span></div>`).join('')}
     </div>
-    ${totalsHTML(o)}
+    ${totalsHTML(o, { showMinNote: false })}
     ${o.minAdj ? `<p class="sum-note" style="color:var(--text)"><i class="ph ph-asterisk" aria-hidden="true"></i> Diferencia para llegar a la compra mínima de ${fmt(MIN_ORDER)}.</p>` : ''}`;
   return o;
 }
@@ -28,11 +28,21 @@ window.PAGES.datos = function () {
   Object.entries(saved).forEach(([k, v]) => { if (form.elements[k] && v) form.elements[k].value = v; });
   if (user) $('#login-hint').innerHTML = `Ingresaste como <b>${esc(user.nombre || user.email)}</b>. Revisá que los datos estén bien.`;
 
+  // Retiro en el local: no hace falta dirección. Envío: la dirección es obligatoria.
   const ship = SHIPPING.find((s) => s.id === cart.shipping);
-  $('#address-note').textContent = ship.pickup
-    ? `Elegiste ${lcFirst(ship.name)}, así que la dirección es opcional.`
-    : 'Elegiste envío a domicilio: completá la dirección para que el pedido llegue bien.';
+  const note = $('#address-note');
+  if (ship.pickup) {
+    $('#address-fields').hidden = true;
+    $('#h-address').innerHTML = '<i class="ph ph-storefront" aria-hidden="true"></i>Retiro en el local';
+    note.innerHTML = `Lo retirás en <b>${esc(ship.address)}</b>, ${esc(lcFirst(ship.hours))}. No hace falta dirección. <a href="carrito.html#envio">Cambiar a envío</a>`;
+  } else {
+    note.innerHTML = `Elegiste ${esc(lcFirst(ship.name))}, por ${esc(ship.carrier)}.${ship.from ? ' El costo final se confirma según tu código postal.' : ''} <a href="carrito.html#envio">Cambiar</a>`;
+    // La provincia se completa sola cuando la zona de envío la define.
+    const region = { caba: 'Ciudad Autónoma de Buenos Aires', gba: 'Buenos Aires', gba2: 'Buenos Aires' }[ship.id];
+    if (region && !form.elements.region.value) form.elements.region.value = region;
+  }
 
+  const need = (msg) => (v) => (ship.pickup || v ? '' : msg);
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const ok = validateForm(form, {
@@ -41,10 +51,15 @@ window.PAGES.datos = function () {
       dni: (v) => (!v ? 'Escribí tu DNI.' : /^\d{7,8}$/.test(v.replace(/\./g, '')) ? '' : 'El DNI tiene 7 u 8 números, sin puntos.'),
       telefono: (v) => (!v ? 'Escribí un teléfono de contacto.' : v.replace(/\D/g, '').length >= 8 ? '' : 'Revisá el teléfono: faltan números.'),
       email: (v) => (!v || isEmail(v) ? '' : 'Revisá el correo: parece incompleto.'),
+      direccion: (v) => need('Escribí la calle y el número.')(v) || (ship.pickup || /\d/.test(v) ? '' : 'Falta el número de la calle.'),
+      localidad: need('Escribí la localidad o el barrio.'),
+      cp: (v) => need('Escribí el código postal.')(v) || (ship.pickup || /^(\d{4}|[a-z]\d{4}[a-z]{3})$/i.test(v.replace(/\s/g, '')) ? '' : 'El código postal tiene 4 números (o el formato B1636ABC).'),
+      region: need('Elegí la provincia.'),
     });
     if (!ok) return;
     const data = Object.fromEntries(new FormData(form).entries());
     data.dni = data.dni.replace(/\./g, '');
+    data.cp = data.cp.replace(/\s/g, '').toUpperCase();
     store.set('customer', data);
     location.href = 'pago.html';
   });
@@ -92,7 +107,9 @@ window.PAGES.pago = function () {
         <div class="recap-head"><span>Entrega</span><a href="carrito.html#envio">Cambiar</a></div>
         <p>${ship.name}${cart.urgent ? ', urgente en 2 hs' : ''}<br>${ship.pickup ? ship.detail : addr ? esc(addr) : '<span style="color:var(--danger)">Falta la dirección de entrega.</span> <a href="datos.html">Agregarla</a>'}</p>
       </div>`;
-    $('#confirm-btn').innerHTML = payment === 'mp' ? `<span class="btn-pay">Pagar <b>${fmt(o.total)}</b> <span class="nw">con Mercado Pago</span></span>` : 'Confirmar pedido';
+    $('#confirm-btn').innerHTML = payment === 'mp'
+      ? `<span class="btn-pay">Pagar <b>${fmt(o.total)}</b> <span class="nw">con Mercado Pago</span></span>`
+      : `<span class="btn-pay">Confirmar pedido <span class="nw">de <b>${fmt(o.total)}</b></span></span>`;
   }
 
   $('#pay-options').addEventListener('change', (e) => {
@@ -113,6 +130,11 @@ window.PAGES.pago = function () {
       return;
     }
     const o = priceOrder(cart, payment);
+    const btn = $('#confirm-btn');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.setAttribute('aria-busy', 'true');
+    btn.innerHTML = `<span class="btn-spin" aria-hidden="true"></span>${payment === 'mp' ? 'Abriendo Mercado Pago' : 'Confirmando'}`;
     const user = store.get('user', null);
     const address = ship.pickup ? '' : [customer.direccion, customer.localidad, customer.region, customer.cp].filter(Boolean).join(', ');
     const order = {
@@ -123,57 +145,101 @@ window.PAGES.pago = function () {
       email: (user && user.email) || customer.email || '', nombre: customer.nombre,
       items: cart.items, coupon: cart.coupon,
     };
-    store.set('lastOrder', order);
-    saveOrder(order);
-    store.set('cart', emptyCart());
-    store.del('payment');
-    updateCartBadge();
-    showDone(order, customer);
+    // La pausa imita la respuesta del servidor.
+    setTimeout(() => {
+      store.set('lastOrder', order);
+      saveOrder(order);
+      store.set('cart', emptyCart());
+      store.del('payment');
+      updateCartBadge();
+      showDone(order, customer, o);
+    }, prefersReduced() ? 0 : 700);
   });
 
   render();
 };
 
-function showDone(order, customer) {
+// Cuándo está listo: urgente en 2 hs; si no, el tiempo más largo de los tamaños pedidos.
+function readyIn(order) {
+  if (order.urgent) return '2 hs';
+  const times = order.items.filter((it) => !isProd(it)).map((it) => sizeById(it.size).time);
+  if (!times.length) return '';
+  return times.includes('72 hs') ? '72 hs' : '24 hs';
+}
+
+function copyRow(label, value, shown = value) {
+  return `<div class="r"><span>${label}</span><span class="copy-val"><b>${esc(shown)}</b><button class="icon-btn copy-btn" type="button" data-copy="${esc(value)}" data-copy-label="${esc(label.toLowerCase())}" aria-label="Copiar ${esc(label.toLowerCase())}"><i class="ph ph-copy" aria-hidden="true"></i></button></span></div>`;
+}
+
+function showDone(order, customer, o) {
   const root = $('#pay-root');
+  const ship = SHIPPING.find((s) => s.id === order.shipId);
+  const ready = readyIn(order);
+  const wa = `https://api.whatsapp.com/send?phone=5491133563406&text=${encodeURIComponent('Hola, les mando el comprobante del pedido ' + order.no)}`;
+  const waLink = (txt) => `<a href="${wa}" target="_blank" rel="noopener">${txt}</a>`;
+
+  const delivery = order.pickup
+    ? `<li><i class="ph ph-storefront" aria-hidden="true"></i><span>Lo retirás en <b>${esc(ship.address)}</b>, ${esc(lcFirst(ship.hours))}${ready ? `. Va a estar listo en ${ready}` : ''}. Para retirar, mostrá tu DNI y el número de pedido.</span></li>`
+    : `<li><i class="ph ph-truck" aria-hidden="true"></i><span>Lo enviamos a <b>${esc(order.address)}</b> por ${esc(ship.carrier)}${ready ? `. Sale del laboratorio en ${ready}` : ''}.</span></li>`;
+  const notify = `<li><i class="i-wa" aria-hidden="true"></i><span>Te avisamos por WhatsApp al ${esc(customer.telefono)} cuando esté listo${customer.email ? ` y te mandamos el detalle a ${esc(customer.email)}` : ''}.</span></li>`;
+
   const byPayment = {
     transferencia: `
-      <div class="bank">
-        <div class="r"><span>Total a transferir</span><b>${fmt(order.total)}</b></div>
-        <div class="r"><span>Alias</span><b>ALIAS.DE.EJEMPLO</b></div>
-        <div class="r"><span>CBU</span><b>0000000000000000000000</b></div>
-        <div class="r"><span>Titular</span><b>Datos de ejemplo</b></div>
-      </div>
-      <ul class="next-steps">
-        <li><i class="i-wa" aria-hidden="true"></i><span>Mandanos el comprobante por WhatsApp al 11 3356-3406 con el número de pedido.</span></li>
-        <li><i class="ph ph-clock" aria-hidden="true"></i><span>Empezamos a revelar cuando se acredita la transferencia.</span></li>
-      </ul>`,
-    efectivo: `
-      <ul class="next-steps">
-        <li><i class="ph ph-money" aria-hidden="true"></i><span>Pagás ${fmt(order.total)} en efectivo cuando retirás.</span></li>
-        <li><i class="i-wa" aria-hidden="true"></i><span>Te avisamos por WhatsApp cuando tus fotos estén listas.</span></li>
-        <li><i class="ph ph-identification-card" aria-hidden="true"></i><span>Para retirar, mostrá tu DNI y el número de pedido.</span></li>
-      </ul>`,
-    mp: `
-      <ul class="next-steps">
-        <li><i class="ph ph-credit-card" aria-hidden="true"></i><span>En el sitio real, acá se abre Mercado Pago para pagar ${fmt(order.total)}.</span></li>
-        <li><i class="i-wa" aria-hidden="true"></i><span>Cuando se aprueba el pago, te avisamos por WhatsApp y empezamos a revelar.</span></li>
-      </ul>`,
+      <div class="done-step">
+        <h2>Para terminar, transferí ${fmt(order.total)}</h2>
+        <div class="bank">
+          ${copyRow('Total', String(Math.round(order.total)), fmt(order.total))}
+          ${copyRow('Alias', 'ALIAS.DE.EJEMPLO')}
+          ${copyRow('CBU', '0000000000000000000000')}
+          <div class="r"><span>Titular</span><b>Datos de ejemplo</b></div>
+        </div>
+        <a class="btn btn-wa" href="${wa}" target="_blank" rel="noopener"><i class="i-wa" aria-hidden="true"></i>Mandar el comprobante por WhatsApp</a>
+        <p class="field-help">Empezamos a revelar cuando se acredita la transferencia.</p>
+      </div>`,
+    efectivo: `<li><i class="ph ph-money" aria-hidden="true"></i><span>Pagás <b>${fmt(order.total)}</b> en efectivo cuando retirás.</span></li>`,
+    mp: `<li><i class="ph ph-credit-card" aria-hidden="true"></i><span>En el sitio real, acá se abre Mercado Pago para pagar ${fmt(order.total)}. Cuando se aprueba el pago, empezamos a revelar.</span></li>`,
   };
+  const isTransfer = order.payment === 'transferencia';
+  const user = store.get('user', null);
+
   root.innerHTML = `
-    <div style="max-width:640px;margin:48px auto 96px">
+    <div class="done-wrap">
       <div class="done-box">
         <span class="done-icon"><i class="ph ph-check" aria-hidden="true"></i></span>
-        <div style="display:grid;gap:.5rem">
+        <div class="done-title">
           <h1>¡Gracias, ${esc(customer.nombre)}! Recibimos tu pedido.</h1>
-          <p class="order-no">Número de pedido <b>${order.no}</b>. ${order.pickup ? 'Lo retirás en: ' : 'Entrega: '}${esc(lcFirst(order.ship))}.</p>
+          <p class="order-no">Pedido <b>${order.no}</b> · ${fmt(order.total)}</p>
         </div>
-        ${byPayment[order.payment]}
-        ${store.get('user', null)
+        ${isTransfer ? byPayment.transferencia : ''}
+        <ul class="next-steps">
+          ${isTransfer ? '' : byPayment[order.payment]}
+          ${delivery}
+          ${notify}
+        </ul>
+        <details class="oc-detail done-detail">
+          <summary>Ver el detalle del pedido<i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+          <div class="oc-body">
+            <div class="sum-mini">${o.lines.map((l) => `<div class="r"><span>${esc(lineLabel(l.item))}</span><span>${fmt(l.total)}</span></div>`).join('')}</div>
+            ${totalsHTML(o, { showMinNote: false })}
+          </div>
+        </details>
+        ${user
           ? `<div class="done-actions"><a class="btn btn-primary" href="cuenta.html#pedidos">Ver mis pedidos</a><a class="btn btn-ghost" href="index.html">Volver al inicio</a></div>`
           : `<a class="btn btn-primary" href="index.html">Volver al inicio</a>
              <p class="muted done-signup"><a href="registro.html?volver=cuenta.html">Creá una cuenta</a> con ${order.email ? `<b>${esc(order.email)}</b>` : 'tu correo'} para seguir este pedido y comprar más rápido la próxima vez.</p>`}
+        <p class="field-help">¿Algo no está bien? ${waLink('Escribinos por WhatsApp')} con el número de pedido.</p>
       </div>
     </div>`;
+
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-copy]');
+    if (!b) return;
+    const done = () => toast(`Copiaste ${b.dataset.copyLabel === 'total' ? 'el monto' : 'el ' + b.dataset.copyLabel}.`);
+    if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.copy).then(done, () => toast('No se pudo copiar. Copialo a mano.', 'error'));
+    else toast('No se pudo copiar. Copialo a mano.', 'error');
+  });
+  document.title = `Pedido ${order.no} | Imprimí tus fotos`;
   scrollTo(0, 0);
+  $('h1', root).setAttribute('tabindex', '-1');
+  $('h1', root).focus({ preventScroll: true });
 }
