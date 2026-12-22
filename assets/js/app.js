@@ -187,6 +187,7 @@ function renderHeader() {
     ['index.html#precios', 'Precios', ''],
     ['envios.html', 'Envíos', 'envios'],
     ['ayuda.html', 'Ayuda', 'ayuda'],
+    ['contacto.html', 'Contacto', 'contacto'],
   ];
   el.className = 'site-header';
   el.innerHTML = `
@@ -312,7 +313,7 @@ function renderFooter() {
         <p><a class="f-link" href="https://maps.app.goo.gl/vxKLDPZxLKf8Ey1t6" target="_blank" rel="noopener"><i class="i-pin" aria-hidden="true"></i><span>Bolívar 238, CABA (C1066AAF)</span></a><br>Lunes a viernes de 10 a 16<br><a href="envios.html#retiro">Retiro en Saavedra</a></p>
       </div>
       <div>
-        <h3>Contacto</h3>
+        <h3><a href="contacto.html">Contacto</a></h3>
         <p><a class="f-link" href="https://api.whatsapp.com/send?phone=5491133563406" aria-label="WhatsApp 11 3356-3406"><i class="i-wa" aria-hidden="true"></i><span>11 3356-3406</span></a><br>
         <a class="f-link" href="tel:+541132218108" aria-label="Teléfono 11 3221-8108"><i class="i-tel" aria-hidden="true"></i><span>11 3221-8108</span></a><br>
         <a class="f-link" href="https://www.instagram.com/imprimitusfotos/" target="_blank" rel="noopener"><i class="i-ig" aria-hidden="true"></i><span>@imprimitusfotos</span></a></p>

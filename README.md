@@ -15,6 +15,7 @@ Todo el estado (carrito, sesión, datos) se guarda en el navegador con localStor
 | producto.html | Álbumes, portarretratos y varios (`?p=<slug>`): galería, color o tamaño, fotos propias si el producto las lleva, cantidad y agregar al carrito. Datos en `assets/js/producto-data.js` |
 | envios.html | Costos de envío por zona, pedido urgente, puntos de retiro con horarios y mapa, tiempos de producción y qué hacer si algo llega mal. Costos y direcciones salen de `SHIPPING` en `assets/js/app.js` |
 | ayuda.html | Cómo pedir, otras formas de mandar fotos (WhatsApp HD con pasos para iPhone y Android, Dropbox, WeTransfer, Google Drive, iCloud), tabla de tamaño según resolución y preguntas frecuentes con buscador y filtro por tema. Textos tomados de las páginas de ayuda, preguntas frecuentes, resolución y papel de la web actual |
+| contacto.html | WhatsApp, teléfono, mail y redes, formulario de consulta (pide el número de pedido solo si la consulta es sobre un pedido, y también se puede mandar por WhatsApp con lo escrito) y los dos locales con mapa. La web actual no tiene página de contacto: los datos salen del inicio, el pie y la ayuda. En la demo la consulta queda guardada en el navegador; en la versión final tiene que llegar por mail |
 | carrito.html | Detalle de productos, compra mínima, cupón, envíos y total |
 | datos.html | Datos del comprador |
 | pago.html | Transferencia, efectivo al retirar o Mercado Pago, y confirmación |

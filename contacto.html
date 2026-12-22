@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contacto | Imprimí tus fotos</title>
+  <meta name="description" content="WhatsApp 11 3356-3406, teléfono 11 3221-8108 y fotos@imprimitusfotos.com. Local en Bolívar 238 (Centro) y retiro en Roque Pérez 4854 (Saavedra), CABA.">
+  <script>(function(){var q=new URLSearchParams(location.search).get('theme'),s=null;try{s=JSON.parse(localStorage.getItem('itf_theme'))}catch(e){}document.documentElement.dataset.theme=q||s||'light'})()</script>
+  <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/icons/regular/style.css">
+  <link rel="stylesheet" href="assets/icons/fill/style.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="icon" href="assets/img/logo.png">
+</head>
+<body data-page="contacto">
+  <header id="site-header"></header>
+
+  <main>
+    <!-- Encabezado y canales -->
+    <section class="container ct-hero">
+      <div class="ct-hero-copy">
+        <nav class="crumbs" aria-label="Estás en">
+          <a href="index.html">Inicio</a><i class="ph ph-caret-right" aria-hidden="true"></i>
+          <span aria-current="page">Contacto</span>
+        </nav>
+        <h1>Contacto</h1>
+        <p class="lead">Escribinos, llamanos o dejanos tu consulta. Atendemos de lunes a viernes de 10 a 16.</p>
+      </div>
+
+      <div class="ch-grid">
+        <article class="ch ch-wa">
+          <span class="ch-icon"><i class="i-wa" aria-hidden="true"></i></span>
+          <h2>WhatsApp</h2>
+          <p class="ch-value">11 3356-3406</p>
+          <p>Para consultas y para mandarnos tus fotos en calidad HD.</p>
+          <a class="btn btn-wa" href="https://api.whatsapp.com/send?phone=5491133563406"><i class="i-wa" aria-hidden="true"></i>Escribir por WhatsApp</a>
+        </article>
+        <article class="ch">
+          <span class="ch-icon"><i class="i-tel" aria-hidden="true"></i></span>
+          <h2>Teléfono</h2>
+          <p class="ch-value">11 3221-8108</p>
+          <p>De lunes a viernes de 10 a 16.</p>
+          <a class="tile-link" href="tel:+541132218108">Llamar<i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+        </article>
+        <article class="ch">
+          <span class="ch-icon"><i class="ph ph-envelope-simple" aria-hidden="true"></i></span>
+          <h2>Mail</h2>
+          <p class="ch-value ch-mail">fotos@<wbr>imprimitusfotos.com</p>
+          <p>También para mandarnos enlaces de Google Drive, WeTransfer o iCloud.</p>
+          <a class="tile-link" href="mailto:fotos@imprimitusfotos.com">Mandar un mail<i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+        </article>
+        <article class="ch ch-social">
+          <div class="ch-social-head">
+            <h2>Seguinos</h2>
+            <a class="ch-reviews" href="https://g.page/imprimitusfotos" target="_blank" rel="noopener">
+              <span class="stars" aria-hidden="true"><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i></span>
+              <span><b>4,9</b> en Google, 1.011 reseñas</span>
+            </a>
+          </div>
+          <ul class="ch-social-list">
+            <li><a href="https://www.instagram.com/imprimitusfotos/" target="_blank" rel="noopener"><i class="i-ig" aria-hidden="true"></i>Instagram</a></li>
+            <li><a href="https://www.facebook.com/imprimitusfotos.com.ar" target="_blank" rel="noopener"><i class="ph ph-facebook-logo" aria-hidden="true"></i>Facebook</a></li>
+            <li><a href="https://twitter.com/imprimitusfoto" target="_blank" rel="noopener"><i class="ph ph-x-logo" aria-hidden="true"></i>X</a></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Formulario -->
+    <section class="section ct-form-sec" id="consulta">
+      <div class="container ct-form-grid">
+        <div class="ct-form-main reveal">
+          <h2 class="h-section">Dejanos tu consulta</h2>
+          <p class="lead">Completá tus datos y te respondemos por mail.</p>
+
+          <form class="ct-form" id="ct-form" novalidate>
+            <div class="form-grid two">
+              <div class="field">
+                <label for="ct-nombre">Nombre</label>
+                <input class="input" id="ct-nombre" name="nombre" autocomplete="name" required>
+                <span class="field-error" hidden></span>
+              </div>
+              <div class="field">
+                <label for="ct-email">Mail</label>
+                <input class="input" id="ct-email" name="email" type="email" autocomplete="email" required>
+                <span class="field-error" hidden></span>
+              </div>
+              <div class="field">
+                <label for="ct-tel">Teléfono <span class="opt">(opcional)</span></label>
+                <input class="input" id="ct-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel">
+                <span class="field-help">Si preferís que te llamemos o te escribamos por WhatsApp.</span>
+                <span class="field-error" hidden></span>
+              </div>
+              <div class="field">
+                <label for="ct-motivo">Motivo</label>
+                <select class="select" id="ct-motivo" name="motivo" required>
+                  <option value="">Elegí una opción</option>
+                  <option value="producto">Consulta sobre productos o precios</option>
+                  <option value="estado" data-order>Estado de mi pedido</option>
+                  <option value="problema" data-order>Problema con un pedido</option>
+                  <option value="otro">Otra consulta</option>
+                </select>
+                <span class="field-error" hidden></span>
+              </div>
+              <div class="field span-2" id="ct-order-field" hidden>
+                <label for="ct-pedido">Número de pedido</label>
+                <input class="input" id="ct-pedido" name="pedido" inputmode="numeric" autocomplete="off">
+                <span class="field-help">Está en el mail de confirmación de tu compra.</span>
+                <span class="field-error" hidden></span>
+              </div>
+              <div class="field span-2">
+                <label for="ct-msg">Mensaje</label>
+                <textarea class="input ct-msg" id="ct-msg" name="mensaje" rows="5" required></textarea>
+                <span class="field-error" hidden></span>
+              </div>
+            </div>
+            <div class="ct-actions">
+              <button class="btn btn-primary" type="submit"><i class="ph ph-paper-plane-tilt" aria-hidden="true"></i>Enviar consulta</button>
+              <button class="link-btn" type="button" id="ct-wa"><i class="i-wa" aria-hidden="true"></i>Mandarlo por WhatsApp</button>
+            </div>
+          </form>
+
+          <div class="ct-done" id="ct-done" hidden tabindex="-1">
+            <span class="ct-done-icon"><i class="ph ph-check" aria-hidden="true"></i></span>
+            <h3>Recibimos tu consulta</h3>
+            <p>Te respondemos a <b id="ct-done-mail"></b>. Si es urgente, escribinos por WhatsApp.</p>
+            <button class="btn btn-ghost btn-sm" type="button" id="ct-again">Enviar otra consulta</button>
+          </div>
+        </div>
+
+        <aside class="ct-aside reveal d1" aria-labelledby="ct-aside-title">
+          <h3 id="ct-aside-title">Quizás ya está respondido</h3>
+          <ul class="ct-links">
+            <li><a href="ayuda.html#como-pedir"><span>Cómo hacer un pedido</span><i class="ph ph-arrow-right" aria-hidden="true"></i></a></li>
+            <li><a href="ayuda.html#otras-formas"><span>Mandar fotos por WhatsApp, Dropbox o Drive</span><i class="ph ph-arrow-right" aria-hidden="true"></i></a></li>
+            <li><a href="ayuda.html#resolucion"><span>Hasta qué tamaño podés imprimir</span><i class="ph ph-arrow-right" aria-hidden="true"></i></a></li>
+            <li><a href="envios.html#domicilio"><span>Costos de envío</span><i class="ph ph-arrow-right" aria-hidden="true"></i></a></li>
+            <li><a href="envios.html#devoluciones"><span>Si algo llega mal</span><i class="ph ph-arrow-right" aria-hidden="true"></i></a></li>
+          </ul>
+          <a class="tile-link" href="ayuda.html#preguntas">Todas las preguntas frecuentes<i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Locales -->
+    <section class="section" id="locales">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2 class="h-section">Dónde estamos</h2>
+          <p class="lead">El local está en el Centro y el punto de retiro, en Saavedra. Los dos, en la Ciudad de Buenos Aires.</p>
+        </div>
+        <div class="ct-places" id="ct-places"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/contacto.js"></script>
+</body>
+</html>
