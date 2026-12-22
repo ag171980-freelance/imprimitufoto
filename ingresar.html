@@ -16,14 +16,15 @@
 
   <main class="auth">
     <div class="auth-main">
+      <!-- Ingreso -->
       <form class="auth-card" id="login" novalidate>
-        <div style="display:grid;gap:.6rem">
+        <div class="auth-head">
           <h1>Ingresá a tu cuenta</h1>
           <p class="lead">Para ver tus pedidos y comprar sin volver a cargar tus datos.</p>
         </div>
         <div class="field">
           <label for="email">Correo electrónico</label>
-          <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="nombre@correo.com" required>
+          <input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="nombre@correo.com" required>
           <span class="field-error" hidden></span>
         </div>
         <div class="field">
@@ -32,17 +33,58 @@
             <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
             <button class="icon-btn" type="button" data-pw aria-label="Mostrar contraseña"><i class="ph ph-eye" aria-hidden="true"></i></button>
           </div>
+          <span class="field-help caps-note" id="caps-note" hidden><i class="ph ph-arrow-fat-up" aria-hidden="true"></i>Tenés activadas las mayúsculas.</span>
           <span class="field-error" hidden></span>
         </div>
         <div class="auth-row">
           <label class="check"><input type="checkbox" name="recordar" checked>Recordarme</label>
-          <a href="#" data-forgot>¿Olvidaste tu contraseña?</a>
+          <a href="#recuperar" data-view="recover">¿Olvidaste tu contraseña?</a>
         </div>
-        <button class="btn btn-primary btn-block" type="submit">Ingresar</button>
+        <button class="btn btn-primary btn-block" type="submit" id="login-btn">Ingresar</button>
         <div class="divider">o</div>
-        <a class="btn btn-ghost btn-block" href="carrito.html">Comprar sin cuenta</a>
-        <p class="auth-alt">¿Es tu primera vez? <a href="registro.html">Creá una cuenta</a></p>
+        <a class="btn btn-ghost btn-block" id="guest-link" href="revelar.html">Comprar sin cuenta</a>
+        <p class="auth-alt">¿Es tu primera vez? <a href="registro.html" id="signup-link">Creá una cuenta</a></p>
       </form>
+
+      <!-- Recuperar contraseña -->
+      <form class="auth-card" id="recover" novalidate hidden>
+        <a class="auth-back" href="#" data-view="login"><i class="ph ph-arrow-left" aria-hidden="true"></i>Volver a ingresar</a>
+        <div class="auth-head">
+          <h1>Recuperá tu contraseña</h1>
+          <p class="lead">Escribí el correo de tu cuenta y te mandamos un enlace para crear una nueva.</p>
+        </div>
+        <div class="field">
+          <label for="r-email">Correo electrónico</label>
+          <input class="input" id="r-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="nombre@correo.com" required>
+          <span class="field-error" hidden></span>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Mandarme el enlace</button>
+      </form>
+
+      <!-- Enlace enviado -->
+      <div class="auth-card" id="recover-sent" hidden tabindex="-1">
+        <span class="auth-icon"><i class="ph ph-envelope-simple-open" aria-hidden="true"></i></span>
+        <div class="auth-head">
+          <h1>Revisá tu correo</h1>
+          <p class="lead">Si <b id="sent-mail"></b> tiene una cuenta, te llega un mail con el enlace para crear una contraseña nueva.</p>
+        </div>
+        <ul class="check-list auth-tips">
+          <li><i class="ph ph-check" aria-hidden="true"></i><span>Si no lo ves, buscalo en correo no deseado o promociones.</span></li>
+          <li><i class="ph ph-check" aria-hidden="true"></i><span>¿No te llega? Escribinos por <a href="https://api.whatsapp.com/send?phone=5491133563406">WhatsApp</a> y te ayudamos.</span></li>
+        </ul>
+        <a class="btn btn-ghost btn-block" href="#" data-view="login">Volver a ingresar</a>
+      </div>
+
+      <!-- Ya ingresó -->
+      <div class="auth-card" id="signed" hidden>
+        <span class="auth-icon auth-avatar" id="signed-initial" aria-hidden="true"></span>
+        <div class="auth-head">
+          <h1>Ya ingresaste</h1>
+          <p class="lead">Estás con la cuenta de <b id="signed-mail"></b>.</p>
+        </div>
+        <a class="btn btn-primary btn-block" id="signed-continue" href="index.html">Seguir</a>
+        <p class="auth-alt">¿No sos vos? <button class="link-btn" type="button" id="signed-out">Cerrar sesión</button></p>
+      </div>
     </div>
     <div class="auth-side" aria-hidden="true">
       <div class="print as-2"><img src="https://picsum.photos/id/1016/500/690" alt=""></div>

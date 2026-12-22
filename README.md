@@ -19,7 +19,7 @@ Todo el estado (carrito, sesión, datos) se guarda en el navegador con localStor
 | carrito.html | Detalle de productos, compra mínima, cupón, envíos y total |
 | datos.html | Datos del comprador |
 | pago.html | Transferencia, efectivo al retirar o Mercado Pago, y confirmación |
-| ingresar.html / registro.html | Inicio de sesión y registro (simulados) |
+| ingresar.html / registro.html | Inicio de sesión y registro (simulados: cualquier dato válido funciona). Ingresar tiene recuperación de contraseña (`#recuperar`), aviso de mayúsculas, vista de "Ya ingresaste" con cierre de sesión, y vuelve a la página desde la que se entró (`?volver=`). |
 
 ## Atajos para presentar
 - `carrito.html?demo=pedido`: carrito cargado que supera el mínimo y tiene descuento.

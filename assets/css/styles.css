@@ -1347,3 +1347,20 @@ h2 .i-pin { width: 1em; height: 1em; vertical-align: -0.12em; }
   .ct-place:only-child .ct-map { aspect-ratio: auto; min-height: 340px; }
   .ct-place:only-child .ct-place-body { align-content: center; padding: 36px; }
 }
+
+/* ---------- Ingresar: vistas ---------- */
+.auth-head { display: grid; gap: .6rem; }
+.auth-back { display: inline-flex; align-items: center; gap: .45rem; font-weight: 600; text-decoration: none; color: var(--muted); justify-self: start; }
+.auth-back:hover { color: var(--text); }
+.auth-icon { width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-size: 1.6rem; }
+.auth-avatar { font-weight: 800; font-size: 1.4rem; font-stretch: 110%; }
+.auth-tips { margin: 0; }
+.auth-tips a { color: var(--text); font-weight: 600; }
+.caps-note { display: flex; gap: .4rem; align-items: center; color: var(--text); font-weight: 600; }
+.btn[aria-busy="true"] { cursor: progress; opacity: .85; }
+.btn-spin { width: 1.05em; height: 1.05em; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; display: inline-block; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .auth-card:not([hidden]) { animation: rise .5s var(--ease) both; }
+}
+@media (max-width: 1023px) { .auth-main { align-items: start; padding-top: 32px; } }

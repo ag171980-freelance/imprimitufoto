@@ -224,7 +224,7 @@ function renderHeader() {
                  <button type="button" data-logout>Cerrar sesión</button>
                </div>
              </div>`
-          : `<a class="icon-btn" href="ingresar.html" aria-label="Ingresar a mi cuenta"><i class="ph ph-user" aria-hidden="true"></i><span class="hide-sm">Ingresar</span></a>`}
+          : `<a class="icon-btn" href="${loginHref()}" aria-label="Ingresar a mi cuenta" ${page === 'ingresar' ? 'aria-current="page"' : ''}><i class="ph ph-user" aria-hidden="true"></i><span class="hide-sm">Ingresar</span></a>`}
         <a class="icon-btn cart-btn" href="carrito.html" aria-label="Carrito">
           <i class="ph ph-shopping-bag" aria-hidden="true"></i><span class="cart-count" data-cart-count>0</span>
         </a>
@@ -297,6 +297,13 @@ function updateCartBadge(bump = false) {
     b.hidden = n === 0;
     if (bump && !prefersReduced()) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
   });
+}
+
+// Enlace a Ingresar que vuelve a la página actual después de entrar.
+function loginHref() {
+  const here = location.pathname.split('/').pop() || 'index.html';
+  if (/^(index|ingresar|registro)\.html$/.test(here)) return 'ingresar.html';
+  return 'ingresar.html?volver=' + encodeURIComponent(here + location.search);
 }
 
 function renderFooter() {
