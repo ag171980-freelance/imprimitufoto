@@ -874,16 +874,11 @@ h2 .i-pin { width: 1em; height: 1em; vertical-align: -0.12em; }
 .nav-drop-btn i { font-size: .95rem; transition: transform .25s var(--ease); }
 .nav-drop-btn:hover, .nav-drop-btn[data-current], .nav-drop-btn[aria-expanded="true"] { color: var(--text); background: var(--surface-2); }
 .nav-drop-btn[aria-expanded="true"] i { transform: rotate(180deg); }
-.nav-drop-panel { position: absolute; top: calc(100% + 10px); left: 0; z-index: 45; width: 320px; padding: 8px; display: grid; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-surf); box-shadow: 0 18px 40px rgb(25 23 28 / .14); }
+.nav-drop-panel { position: absolute; top: calc(100% + 10px); left: 0; z-index: 45; min-width: 210px; padding: 6px; display: grid; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-surf); box-shadow: 0 18px 40px rgb(25 23 28 / .14); }
 .nav-drop-panel[hidden] { display: none; }
 .nav-drop-panel::before { content: ''; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
-.main-nav .nav-drop-panel a { display: flex; align-items: center; gap: .8rem; padding: .6rem .7rem; color: var(--text); background: none; }
+.main-nav .nav-drop-panel a { display: block; padding: .6rem .8rem; color: var(--text); background: none; font-weight: 600; }
 .main-nav .nav-drop-panel a:hover, .main-nav .nav-drop-panel a[aria-current] { background: var(--surface-2); }
-.nav-drop-panel a > i { width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; border-radius: 10px; background: var(--surface-2); font-size: 1.3rem; }
-.nav-drop-panel a:hover > i { background: var(--surface); }
-.nav-drop-panel a[aria-current] > i { background: var(--accent); color: var(--on-accent); }
-.nav-drop-panel strong { display: block; font-weight: 700; line-height: 1.25; }
-.nav-drop-panel small { display: block; color: var(--muted); font-size: .85rem; font-weight: 500; }
 @media (prefers-reduced-motion: no-preference) { .nav-drop-panel:not([hidden]) { animation: drop-in .2s var(--ease); } }
 @keyframes drop-in { from { opacity: 0; transform: translateY(-6px); } }
 
@@ -1454,3 +1449,109 @@ h2 .i-pin { width: 1em; height: 1em; vertical-align: -0.12em; }
 .opt-sub { margin: -2px 0 6px 18px; padding: 12px 14px; border-radius: var(--r-ctl); background: var(--accent-soft); }
 #street-field[hidden] { display: none; }
 .input[readonly] { background: var(--surface-2); color: var(--muted); cursor: not-allowed; }
+
+/* ---------- Toque artesanal ----------
+   Rompe la grilla perfecta con recursos de laboratorio de fotos: copias
+   apenas torcidas, cinta, notas escritas a mano y marcador amarillo.
+   Regla de esquinas: el papel (copias, notas) usa 2-4px; la interfaz, 10/16px.
+   Fuente manuscrita: Caveat (licencia OFL), solo en anotaciones cortas. */
+@font-face {
+  font-family: 'Caveat';
+  src: url('../fonts/caveat-latin.woff2') format('woff2');
+  font-weight: 500 700; font-display: swap;
+}
+:root { --hand: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive; --note: #fefefc; }
+[data-theme="dark"] { --note: #24232a; }
+
+.hand { font-family: var(--hand); font-weight: 700; font-stretch: normal; letter-spacing: 0; line-height: 1.1; }
+
+/* Marcador: trazo amarillo debajo de una o dos palabras */
+.marker { position: relative; z-index: 0; white-space: nowrap; }
+.marker::after {
+  content: ""; position: absolute; z-index: -1; left: -.06em; right: -.1em; bottom: .05em; height: .32em;
+  background: var(--accent); border-radius: .25em .6em .3em .7em; transform: rotate(-1.2deg);
+}
+[data-theme="dark"] .marker::after { bottom: -.07em; height: .14em; }
+
+/* Cinta adhesiva arriba de una copia o una nota */
+:where(.taped) { position: relative; }
+.taped::before {
+  content: ""; position: absolute; z-index: 2; top: -13px; left: 50%; width: 92px; height: 26px; margin-left: -46px;
+  background: rgb(255 232 120 / .7); box-shadow: 0 1px 2px rgb(25 23 28 / .12); transform: rotate(-4deg);
+  clip-path: polygon(3% 0, 97% 6%, 100% 30%, 98% 62%, 100% 100%, 2% 94%, 0 64%, 2% 32%);
+  pointer-events: none;
+}
+.hero-visual .taped::before { left: 58%; transform: rotate(6deg); }
+
+/* Franja de confianza: sin celdas ni líneas, cada ítem con su ancho */
+.trust { border-block: 0; }
+@media (min-width: 900px) {
+  .trust-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2.5rem; }
+  .trust-item + .trust-item { border-left: 0; padding-left: .5rem; }
+}
+
+/* Más pedidos: las copias apoyadas, no alineadas a escuadra */
+.feat-stage .print { transform: rotate(-2.5deg); }
+.feat-card:nth-child(2) .feat-stage .print { transform: rotate(3deg); }
+.feat-card:nth-child(3) .feat-stage .print { transform: rotate(-1.5deg); }
+.feat-card:hover .feat-stage .print { transform: rotate(0deg) scale(1.03); }
+
+/* Comparador: la copia elegida queda apenas girada sobre la cuadrícula */
+.size-print { rotate: -1.5deg; }
+
+/* Cómo funciona: tres notas en vez de una lista con líneas */
+.how-steps { gap: 20px; padding-top: 6px; }
+.how-steps .how-step, .how-steps .how-step:last-child {
+  border: 0; padding: 22px 24px; border-radius: 4px; background: var(--note); box-shadow: var(--shadow);
+  grid-template-columns: 40px 1fr; gap: 1rem;
+}
+.how-steps .how-icon { width: 40px; height: 40px; background: none; border-radius: 0; font-size: 2rem; }
+.how-step:nth-child(1) { rotate: -1deg; }
+.how-step:nth-child(2) { rotate: .8deg; }
+.how-step:nth-child(3) { rotate: -.4deg; }
+@media (min-width: 900px) {
+  .how-step:nth-child(2) { margin-left: 8%; margin-right: 0; }
+  .how-step:nth-child(3) { margin-left: 2%; margin-right: 5%; }
+}
+
+/* Antes / después: una copia con borde blanco, con las etiquetas a mano */
+.ba { border-radius: 3px; border: 10px solid var(--paper); box-shadow: var(--shadow-print); rotate: -1.2deg; }
+.ba-legend { margin-top: 1.1rem; padding-inline: 8px; font-family: var(--hand); font-size: 1.5rem; font-weight: 700; line-height: 1.1; color: var(--text); }
+.ba-legend span { display: inline-flex; align-items: flex-start; gap: .35rem; }
+.ba-legend span:first-child { rotate: -2.5deg; }
+.ba-legend span:last-child { rotate: 2deg; }
+.ba-legend i { font-size: 1.5rem; margin-top: -.35rem; }
+
+/* Bento: anchos distintos en vez de tres tarjetas iguales */
+.tile-urgent .hl { display: inline-block; rotate: -3deg; }
+@media (min-width: 1024px) {
+  .bento { grid-template-columns: repeat(12, 1fr); }
+  .bento > .tile { grid-column: span 4; }
+  .bento > .tile-disc { grid-column: span 8; }
+  .bento > .tile:nth-child(3) { grid-column: span 5; }
+  .bento > .tile-pickup { grid-column: span 4; }
+  .bento > .tile:nth-child(5) { grid-column: span 3; }
+  .bento > .tile-urgent { rotate: 1.2deg; box-shadow: var(--shadow); }
+}
+
+/* Reseñas: notas sueltas, alternando inclinación y color */
+.reviews-track { padding-block: 12px 22px; scroll-padding-inline: var(--gutter); }
+@media (min-width: 768px) { .reviews-track { margin-inline: -8px; padding-inline: 8px; scroll-padding-inline: 8px; } }
+.review { border-color: transparent; border-radius: 4px; background: var(--note); box-shadow: var(--shadow); }
+.review:nth-child(odd) { rotate: -.7deg; }
+.review:nth-child(even) { rotate: .6deg; translate: 0 10px; }
+.review:nth-child(3n+2) { background: var(--accent-soft); }
+
+/* Ayuda: la tarjeta de contacto como un papel pegado */
+.contact-card.note { border: 0; border-radius: 4px; background: var(--accent-soft); box-shadow: var(--shadow); rotate: -1.2deg; padding-top: 30px; margin-top: 10px; }
+.contact-card.note .hand { font-size: 1.75rem; }
+
+/* Páginas internas: las mismas reglas */
+.env-ship, .env-help, .help-send, .help-faq-sec, .ct-form-sec { border-block: 0; }
+.res-box.note { background: var(--accent-soft); border-radius: 4px; box-shadow: var(--shadow); rotate: -1deg; padding-top: 30px; margin-top: 10px; }
+.note h3.hand { font-size: 1.65rem; }
+@media (min-width: 900px) {
+  .env-urgent { rotate: 1.2deg; box-shadow: var(--shadow); }
+  .ct-aside.note { background: var(--accent-soft); border-radius: 4px; box-shadow: var(--shadow); rotate: -1deg; padding-top: 34px; }
+}
+@media (max-width: 899px) { .ct-aside.taped::before { display: none; } }

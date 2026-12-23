@@ -260,10 +260,10 @@ function renderHeader() {
   const page = document.body.dataset.page;
   const minimal = el.dataset.variant === 'checkout';
   const PRODUCTS = [
-    ['revelado', 'Revelado', 'Copias, imanes y ampliaciones', 'image-square'],
-    ['albumes', 'Álbumes', 'Para guardar tus fotos', 'book-open'],
-    ['portarretratos', 'Porta Retratos', 'Marcos de 10×15 a 60×80', 'frame-corners'],
-    ['varios', 'Varios', 'Tazas, pines, llaveros y más', 'gift'],
+    ['revelado', 'Revelado'],
+    ['albumes', 'Álbumes'],
+    ['portarretratos', 'Porta Retratos'],
+    ['varios', 'Varios'],
   ];
   const cat = document.body.dataset.cat;
   const inProducts = page === 'catalogo' || page === 'revelar' || page === 'producto';
@@ -289,7 +289,7 @@ function renderHeader() {
         <div class="nav-drop">
           <button class="nav-drop-btn" type="button" aria-expanded="false" aria-controls="nav-drop-panel" ${inProducts ? 'data-current' : ''}>Productos<i class="ph ph-caret-down" aria-hidden="true"></i></button>
           <div class="nav-drop-panel" id="nav-drop-panel" hidden>
-            ${PRODUCTS.map(([id, label, hint, icon]) => `<a href="${id}.html" ${id === cat ? 'aria-current="page"' : ''}><i class="ph ph-${icon}" aria-hidden="true"></i><span><strong>${label}</strong><small>${hint}</small></span></a>`).join('')}
+            ${PRODUCTS.map(([id, label]) => `<a href="${id}.html" ${id === cat ? 'aria-current="page"' : ''}>${label}</a>`).join('')}
           </div>
         </div>
         ${nav.map(([href, label, id]) => `<a href="${href}" ${id && id === page ? 'aria-current="page"' : ''}>${label}</a>`).join('')}
@@ -318,7 +318,7 @@ function renderHeader() {
       <div class="container">
         <div class="mnav-group">
           <span class="mnav-title">Productos</span>
-          ${PRODUCTS.map(([id, label, , icon]) => `<a href="${id}.html" ${id === cat ? 'aria-current="page"' : ''}><i class="ph ph-${icon}" aria-hidden="true"></i>${label}</a>`).join('')}
+          ${PRODUCTS.map(([id, label]) => `<a href="${id}.html" ${id === cat ? 'aria-current="page"' : ''}>${label}</a>`).join('')}
         </div>
         ${nav.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}
         <a class="btn btn-primary" href="revelar.html">Subir fotos</a>

@@ -30,6 +30,10 @@ Todo el estado (carrito, sesión, datos) se guarda en el navegador con localStor
 - `?theme=dark` o `?theme=light` en cualquier página fuerza el modo.
 - Cupones de prueba: `BIENVENIDA10`, `VERANO15`.
 
+## Estilo
+
+Para que no se vea como una plantilla, el papel (copias y notas) va apenas torcido, con cinta y esquinas de 2 a 4 px; la interfaz (botones, tarjetas, campos) queda derecha, con esquinas de 10 y 16 px. La letra manuscrita (Caveat, licencia OFL, en assets/fonts/) se usa solo en anotaciones cortas: las etiquetas del antes/después y los títulos de las notas. El marcador amarillo (clase marker) va en dos títulos como máximo por página.
+
 ## Pendiente de definir con el cliente
 - Comisión de Mercado Pago: hoy es 6% de ejemplo (`MP_FEE_PCT` en `assets/js/app.js`).
 - Qué tamaños tienen descuento por cantidad: se aplicó de 9×13 a 15×21, como muestra la web actual.

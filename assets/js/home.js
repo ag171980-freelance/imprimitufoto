@@ -64,9 +64,35 @@ window.PAGES.home = function () {
   renderInfo();
 
   /* Antes / después */
+  /* Antes / después: la línea va y viene sola para que se entienda sin tocar nada.
+     Si la persona la arrastra, se queda donde la dejó y retoma a los 4 segundos. */
   const ba = $('#ba');
   const range = $('input', ba);
-  range.addEventListener('input', () => ba.style.setProperty('--pos', range.value + '%'));
+  const setPos = (v) => { ba.style.setProperty('--pos', v + '%'); range.value = v; };
+  range.addEventListener('input', () => setPos(range.value));
+  if (!prefersReduced()) {
+    let visible = false, idleUntil = 0, phase = 0, last = 0, raf = 0;
+    const PERIOD = 6000; // ida y vuelta completa, en ms
+    const tick = (t) => {
+      raf = 0;
+      if (!visible) return;
+      const dt = last ? Math.min(t - last, 50) : 0;
+      last = t;
+      if (t > idleUntil) {
+        phase += dt / PERIOD;
+        // Seno: arranca en el centro y frena suave en los extremos (15% y 85%).
+        setPos(Math.round((50 - 35 * Math.sin(phase * 2 * Math.PI)) * 10) / 10);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    const hold = () => { idleUntil = performance.now() + 4000; };
+    ['pointerdown', 'input', 'keydown', 'focus'].forEach((ev) => range.addEventListener(ev, hold));
+    new IntersectionObserver(([en]) => {
+      visible = en.isIntersecting;
+      last = 0;
+      if (visible && !raf) raf = requestAnimationFrame(tick);
+    }, { threshold: 0.3 }).observe(ba);
+  }
 
   /* Reseñas: carrusel automático en loop infinito.
      Se duplican las tarjetas y, al llegar al final de la primera tanda, se vuelve al inicio sin salto visible. */

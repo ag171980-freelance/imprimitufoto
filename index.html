@@ -20,7 +20,7 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <h1 class="h-display">Tus fotos en papel Kodak, reveladas en 24&nbsp;hs.</h1>
+          <h1 class="h-display">Tus fotos en papel Kodak, reveladas en <span class="marker">24&nbsp;hs</span>.</h1>
           <p class="lead">Subilas desde el celular o la compu. Las ajustamos una por una y te llegan a todo el país.</p>
           <div class="hero-ctas">
             <a class="btn btn-primary" href="revelar.html"><i class="ph ph-upload-simple" aria-hidden="true"></i>Subir fotos</a>
@@ -31,7 +31,7 @@
           <!-- TODO: reemplazar por fotos del cliente (fotos-cliente/) -->
           <div class="print hp-2"><img src="https://picsum.photos/id/1015/600/830" alt="" fetchpriority="high"></div>
           <div class="print hp-1"><img src="https://picsum.photos/id/1027/600/900" alt="" fetchpriority="high"></div>
-          <div class="print polaroid hp-3"><img src="https://picsum.photos/id/1025/500/500" alt=""></div>
+          <div class="print polaroid taped hp-3"><img src="https://picsum.photos/id/1025/500/500" alt=""></div>
         </div>
       </div>
     </section>
@@ -111,7 +111,7 @@
     </section>
 
     <!-- Cómo funciona -->
-    <section class="section" style="background:var(--surface);border-block:1px solid var(--line)">
+    <section class="section" style="background:var(--surface)">
       <div class="container how">
         <div class="how-head section-head reveal" style="margin:0">
           <h2 class="h-section">Pedir tus copias lleva un par de minutos</h2>
@@ -146,7 +146,7 @@
             <span class="ba-knob" style="left:var(--pos)"><i class="ph ph-arrows-horizontal" aria-hidden="true"></i></span>
             <input type="range" min="0" max="100" value="50" aria-label="Comparar foto original y foto ajustada">
           </div>
-          <div class="ba-legend"><span>Como la sacaste</span><span>Como te llega</span></div>
+          <div class="ba-legend"><span><i class="ph ph-arrow-bend-left-up" aria-hidden="true"></i>Como la sacaste</span><span>Como te llega<i class="ph ph-arrow-bend-right-up" aria-hidden="true"></i></span></div>
         </div>
         <div class="quality-copy reveal d1">
           <h2 class="h-section">Ajustamos cada foto en luz, color y encuadre</h2>
@@ -207,18 +207,18 @@
               <span class="badge">Efectivo al retirar</span>
               <span class="badge">Mercado Pago</span>
             </div>
-            <p>La compra mínima es de $ 7.500 en productos.</p>
+            <p>La compra mínima es de $&nbsp;7.500 en productos.</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Reseñas -->
-    <section class="section" style="background:var(--surface);border-block:1px solid var(--line)">
+    <section class="section" style="background:var(--surface)">
       <div class="container">
         <div class="reviews-head reveal">
           <div class="section-head" style="margin:0">
-            <h2 class="h-section">1.011 reseñas en Google</h2>
+            <h2 class="h-section"><span class="marker">1.011 reseñas</span> en Google</h2>
             <div class="reviews-score">
               <!-- Puntaje de Google Maps: al actualizarlo, cambiar el número, --r y aria-label -->
               <span class="score-num">4,9</span>
@@ -246,10 +246,10 @@
         <div class="faq-aside reveal">
           <h2 class="h-section">Preguntas frecuentes</h2>
           <a class="tile-link" href="ayuda.html">Toda la ayuda<i class="ph ph-arrow-right" aria-hidden="true"></i></a>
-          <div class="contact-card">
-            <strong>¿No encontrás lo que buscás?</strong>
-            <p class="muted">Escribinos por WhatsApp o llamanos al 11 3221-8108, de lunes a viernes de 10 a 16.</p>
-            <div><a class="btn btn-wa btn-sm" href="https://api.whatsapp.com/send?phone=5491133563406"><i class="i-wa" aria-hidden="true"></i>11 3356-3406</a></div>
+          <div class="contact-card note taped">
+            <strong class="hand">¿No encontrás lo que buscás?</strong>
+            <p class="muted">Escribinos por WhatsApp o llamanos al 11&nbsp;3221-8108, de lunes a viernes de 10 a 16.</p>
+            <div><a class="btn btn-wa btn-sm" href="https://api.whatsapp.com/send?phone=5491133563406"><i class="i-wa" aria-hidden="true"></i>WhatsApp</a></div>
           </div>
         </div>
         <div class="faq-list reveal d1">
@@ -263,18 +263,6 @@
       </div>
     </section>
 
-    <!-- CTA final -->
-    <section class="final-cta">
-      <div class="container">
-        <div class="final-box reveal">
-          <div style="display:grid;gap:1rem">
-            <h2>Esas fotos del celular merecen estar en papel.</h2>
-            <p>Subilas hoy y mañana las tenés listas.</p>
-          </div>
-          <a class="btn btn-dark" href="revelar.html"><i class="ph ph-upload-simple" aria-hidden="true"></i>Subir fotos</a>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer id="site-footer"></footer>
